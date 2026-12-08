@@ -64,10 +64,6 @@ export function MagicBentoEffects() {
         }
       }
 
-      const spotlight = document.createElement('span');
-      spotlight.className = 'magic-bento-card__spotlight';
-      spotlight.setAttribute('aria-hidden', 'true');
-
       const pixels = document.createElement('span');
       pixels.className = 'magic-bento-card__pixels';
       pixels.setAttribute('aria-hidden', 'true');
@@ -84,7 +80,7 @@ export function MagicBentoEffects() {
       glow.className = 'magic-bento-card__glow';
       glow.setAttribute('aria-hidden', 'true');
 
-      card.append(spotlight, pixels, reflection, border, glow);
+      card.append(pixels, reflection, border, glow);
     };
 
     const setActiveCard = (card: HTMLElement | null, x?: number, y?: number) => {

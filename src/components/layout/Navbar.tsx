@@ -13,7 +13,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnquiry }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
   const [mobileExpandedSection, setMobileExpandedSection] = useState<string | null>(null);
-  const [isScrolled, setIsScrolled] = useState(false);
   const location = useLocation();
   const navRef = useRef<HTMLDivElement>(null);
   const closeTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -48,15 +47,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnquiry }) => {
     setActiveDropdown(null);
   }, [location.pathname]);
 
-  // Handle scroll shadow & sticky shrink
-  useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.scrollY > 20);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
-
   // Close dropdown on outside click
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -75,14 +65,12 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnquiry }) => {
   return (
     <header
       ref={navRef}
-      className={`sticky top-0 z-50 w-full border-b border-[#E5EAF2] bg-white py-2.5 transition-shadow duration-300 ${
-        isScrolled ? 'shadow-md' : ''
-      }`}
+      className="sticky top-0 z-50 w-full border-b border-[#E5EAF2] bg-white py-2.5"
     >
       <div className="w-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
         {/* Official Brand Logo */}
         <div className="shrink-0 flex items-center">
-          <Logo size={isScrolled ? 'sm' : 'sm'} />
+          <Logo size="sm" />
         </div>
 
         {/* Desktop Navigation — Structured & Strictly in a Single Line */}

@@ -142,7 +142,6 @@
     position: relative;
   }
 
-  .magic-bento-card__spotlight,
   .magic-bento-card__pixels,
   .magic-bento-card__reflection,
   .magic-bento-card__border,
@@ -151,22 +150,6 @@
     position: absolute;
     border-radius: inherit;
     pointer-events: none;
-  }
-
-  .magic-bento-card__spotlight {
-    z-index: -1;
-    inset: 0;
-    background: radial-gradient(
-      circle clamp(100px, 65vw, 280px) at var(--magic-x, 50%) var(--magic-y, 50%),
-      rgba(11, 35, 88, 0.12),
-      transparent 72%
-    );
-    opacity: 0;
-    transition: opacity 180ms ease-out;
-  }
-
-  .magic-bento-card[data-magic-bento-active] > .magic-bento-card__spotlight {
-    opacity: 1;
   }
 
   .magic-bento-card__pixels {
