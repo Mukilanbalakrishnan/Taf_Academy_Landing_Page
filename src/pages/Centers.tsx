@@ -3,19 +3,14 @@ import { Breadcrumb } from '@/components/common/Breadcrumb';
 import { MobileSliderControls } from '@/components/common/MobileSliderControls';
 import { ModernDropdown } from '@/components/common/ResponsiveCategoryFilter';
 import { BRANCHES, DISTRICT_LIST, NETWORK_SUMMARY } from '@/data/branches';
+import { getBranchBanner } from '@/data/branchBanners';
 import {
   MapPin,
   Phone,
   ExternalLink,
   Search,
-  Building2,
   CheckCircle,
   Clock,
-  Home,
-  Landmark,
-  Compass,
-  Navigation,
-  Map,
 } from 'lucide-react';
 import { OFFICIAL_CONTACT } from '@/data/contact';
 
@@ -23,73 +18,44 @@ interface CentersPageProps {
   onOpenEnquiry: (courseName?: string, centerName?: string) => void;
 }
 
-const RIBBON_THEMES = [
+const CARD_THEMES = [
   {
-    ribbon: 'linear-gradient(90deg, #F59E0B 0%, #FACC15 100%)',
-    tipColor: '#FACC15',
-    accentText: 'text-[#D97706]',
-    btnBg: 'bg-[#E59008] hover:bg-[#CA7E05]',
-    badgeBg: 'bg-amber-50 text-amber-800 border-amber-200',
+    glassBadge: 'bg-sky-500/75',
+    pastelPill: 'bg-sky-100 text-[#0B2358]',
+    linkText: 'text-sky-600 hover:text-sky-700',
+    ctaBtn: 'bg-sky-500 hover:bg-sky-600',
   },
   {
-    ribbon: 'linear-gradient(90deg, #5B6787 0%, #8996B6 100%)',
-    tipColor: '#8996B6',
-    accentText: 'text-[#556280]',
-    btnBg: 'bg-[#5B6787] hover:bg-[#49536E]',
-    badgeBg: 'bg-slate-100 text-slate-700 border-slate-200',
+    glassBadge: 'bg-blue-600/75',
+    pastelPill: 'bg-blue-100 text-[#0B2358]',
+    linkText: 'text-blue-600 hover:text-blue-700',
+    ctaBtn: 'bg-blue-600 hover:bg-blue-700',
   },
   {
-    ribbon: 'linear-gradient(90deg, #43A047 0%, #81C756 100%)',
-    tipColor: '#81C756',
-    accentText: 'text-[#388E3C]',
-    btnBg: 'bg-[#43A047] hover:bg-[#358539]',
-    badgeBg: 'bg-green-50 text-green-800 border-green-200',
+    glassBadge: 'bg-emerald-600/75',
+    pastelPill: 'bg-emerald-100 text-[#0B2358]',
+    linkText: 'text-emerald-600 hover:text-emerald-700',
+    ctaBtn: 'bg-emerald-600 hover:bg-emerald-700',
   },
   {
-    ribbon: 'linear-gradient(90deg, #047857 0%, #10B981 100%)',
-    tipColor: '#10B981',
-    accentText: 'text-[#047857]',
-    btnBg: 'bg-[#047857] hover:bg-[#065F46]',
-    badgeBg: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    glassBadge: 'bg-amber-600/75',
+    pastelPill: 'bg-amber-100 text-[#0B2358]',
+    linkText: 'text-amber-600 hover:text-amber-700',
+    ctaBtn: 'bg-amber-600 hover:bg-amber-700',
   },
   {
-    ribbon: 'linear-gradient(90deg, #0891B2 0%, #4DD0E1 100%)',
-    tipColor: '#4DD0E1',
-    accentText: 'text-[#0E7490]',
-    btnBg: 'bg-[#0891B2] hover:bg-[#0E7490]',
-    badgeBg: 'bg-cyan-50 text-cyan-800 border-cyan-200',
+    glassBadge: 'bg-indigo-600/75',
+    pastelPill: 'bg-indigo-100 text-[#0B2358]',
+    linkText: 'text-indigo-600 hover:text-indigo-700',
+    ctaBtn: 'bg-indigo-600 hover:bg-indigo-700',
   },
   {
-    ribbon: 'linear-gradient(90deg, #1E5693 0%, #3B82F6 100%)',
-    tipColor: '#3B82F6',
-    accentText: 'text-[#1D4ED8]',
-    btnBg: 'bg-[#1E5693] hover:bg-[#174477]',
-    badgeBg: 'bg-blue-50 text-blue-800 border-blue-200',
-  },
-  {
-    ribbon: 'linear-gradient(90deg, #6D5B4F 0%, #A68E7E 100%)',
-    tipColor: '#A68E7E',
-    accentText: 'text-[#6D5B4F]',
-    btnBg: 'bg-[#6D5B4F] hover:bg-[#58493F]',
-    badgeBg: 'bg-stone-100 text-stone-700 border-stone-200',
-  },
-  {
-    ribbon: 'linear-gradient(90deg, #DC2626 0%, #F97316 100%)',
-    tipColor: '#F97316',
-    accentText: 'text-[#DC2626]',
-    btnBg: 'bg-[#DC2626] hover:bg-[#B91C1C]',
-    badgeBg: 'bg-orange-50 text-orange-800 border-orange-200',
-  },
-  {
-    ribbon: 'linear-gradient(90deg, #E11D8F 0%, #F472B6 100%)',
-    tipColor: '#F472B6',
-    accentText: 'text-[#DB2777]',
-    btnBg: 'bg-[#E11D8F] hover:bg-[#BE1878]',
-    badgeBg: 'bg-pink-50 text-pink-800 border-pink-200',
+    glassBadge: 'bg-rose-600/75',
+    pastelPill: 'bg-rose-100 text-[#0B2358]',
+    linkText: 'text-rose-600 hover:text-rose-700',
+    ctaBtn: 'bg-rose-600 hover:bg-rose-700',
   },
 ];
-
-const RIBBON_ICONS = [Landmark, Home, MapPin, Building2, Compass, Navigation, Map];
 
 export const Centers: React.FC<CentersPageProps> = ({ onOpenEnquiry }) => {
   const [selectedDistrict, setSelectedDistrict] = useState('All Districts');
@@ -105,16 +71,32 @@ export const Centers: React.FC<CentersPageProps> = ({ onOpenEnquiry }) => {
   const filteredBranches = BRANCHES.filter((b) => {
     const matchesDistrict = selectedDistrict === 'All Districts' || b.district === selectedDistrict;
     const matchesSearch = b.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          b.district.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          b.address.toLowerCase().includes(searchQuery.toLowerCase());
+      b.district.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      b.address.toLowerCase().includes(searchQuery.toLowerCase());
     return matchesDistrict && matchesSearch;
   });
 
   return (
     <div className="w-full bg-white">
       {/* Banner */}
-      <section className="bg-[#F4F7FC] text-[#26344D] py-16 px-4 sm:px-6 border-b border-[#E5EAF2]">
-        <div className="max-w-7xl mx-auto space-y-4 text-left">
+      <section className="relative overflow-hidden bg-[#F4F7FC] text-[#26344D] py-12 sm:py-16 px-4 sm:px-6 border-b border-[#E5EAF2] min-h-[260px] sm:min-h-[300px] flex items-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[70%] lg:w-[64%] [mask-image:linear-gradient(to_right,transparent_0%,black_35%,black_100%)] select-none"
+        >
+          <img
+            src="/images/centers-banner.jpg"
+            alt=""
+            decoding="sync"
+            className="w-full h-full object-contain object-right opacity-100"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F4F7FC]/92 via-[#F4F7FC]/65 to-transparent md:hidden"
+        />
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto space-y-4 text-left">
           <Breadcrumb
             items={[{ label: 'Our Centers' }]}
           />
@@ -133,7 +115,7 @@ export const Centers: React.FC<CentersPageProps> = ({ onOpenEnquiry }) => {
 
       {/* Main Content Area */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
-        
+
         {/* Verification Status Alert */}
         <div className="bg-[#F4F7FC] border-l-4 border-[#102A78] p-6 rounded-r-2xl border-y border-r border-[#E5EAF2] shadow-2xs text-left space-y-2">
           <div className="flex items-center gap-2 text-[#102A78] font-bold text-sm">
@@ -150,7 +132,7 @@ export const Centers: React.FC<CentersPageProps> = ({ onOpenEnquiry }) => {
           <h2 className="font-serif text-xl font-bold text-[#102A78]">
             Find Your Nearest TAF IAS Academy Branch
           </h2>
-          
+
           <div className="grid grid-cols-1 sm:grid-cols-12 gap-4">
             <div className="sm:col-span-7 relative">
               <Search className="w-4 h-4 text-[#64748B] absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -196,128 +178,106 @@ export const Centers: React.FC<CentersPageProps> = ({ onOpenEnquiry }) => {
             hideAbove="md"
           />
 
-          {/* Branch Cards — Mobile 1-Card Auto-Slider + Desktop 3-Column Ribbon Grid */}
+          {/* Branch Cards — Mobile 1-Card Auto-Slider + Slim Desktop 4-Column Stepped-Notch Photo Grid */}
           <div
             ref={sliderRef}
-            className="flex md:grid md:grid-cols-2 lg:grid-cols-3 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-none gap-0 md:gap-x-10 md:gap-y-9 pb-5 pt-2 md:pr-4 md:pb-0 md:pt-0 scroll-smooth"
+            className="flex md:grid md:grid-cols-3 lg:grid-cols-4 overflow-x-auto md:overflow-visible snap-x snap-mandatory scrollbar-none gap-0 md:gap-7 pb-5 pt-2 md:pb-0 md:pt-0 scroll-smooth"
           >
             {filteredBranches.map((branch, idx) => {
-              const theme = RIBBON_THEMES[idx % RIBBON_THEMES.length];
-              const RibbonIcon = branch.isHeadOffice
-                ? Landmark
+              const theme = CARD_THEMES[idx % CARD_THEMES.length];
+              const notchBadgeText = branch.isHeadOffice
+                ? 'Central Head Office'
                 : branch.hasHostel
-                  ? Home
-                  : RIBBON_ICONS[idx % RIBBON_ICONS.length];
+                  ? 'Residential Hostel'
+                  : `${branch.district} Branch`;
 
               return (
                 <div
                   key={branch.id}
                   className="w-full shrink-0 snap-center pr-5 pl-0.5 md:w-auto md:shrink md:p-0 flex"
                 >
-                <div
-                  className="relative w-full bg-white rounded-2xl border border-slate-100 shadow-[0_14px_34px_-10px_rgba(15,23,42,0.13)] hover:shadow-[0_20px_42px_-12px_rgba(15,23,42,0.2)] transition-all duration-300 hover:-translate-y-1 flex flex-col justify-between text-left group pt-5"
-                >
-                {/* Full-Width Colored Ribbon Header with Protruding Right Arrow Tip */}
-                <div
-                  className="relative h-12 px-6 flex items-center justify-between shadow-[0_6px_14px_-4px_rgba(15,23,42,0.16)]"
-                  style={{ background: theme.ribbon }}
-                >
-                  <span className="font-sans text-[12px] sm:text-[13px] font-extrabold tracking-wider text-white uppercase truncate pr-2">
-                    {branch.district} District
-                  </span>
-                  <RibbonIcon className="w-5 h-5 text-white/95 stroke-[1.85] shrink-0" />
+                  <div className="w-full max-w-[300px] mx-auto md:max-w-none rounded-2xl bg-white shadow-[0_10px_28px_-12px_rgba(15,23,42,0.12)] hover:shadow-[0_18px_36px_-12px_rgba(15,23,42,0.2)] border border-slate-100 overflow-hidden flex flex-col hover:-translate-y-1 transition-all duration-300 text-left group">
+                    {/* Top Campus Photo Header with Stepped Notch Cutout */}
+                    <div className="relative h-36 w-full overflow-hidden bg-white shrink-0">
+                      <img
+                        src={getBranchBanner(branch)}
+                        alt={`${branch.district} regional landmark illustration`}
+                        loading="lazy"
+                        className="h-full w-full object-cover group-hover:scale-105 transition-transform duration-500 will-change-transform"
+                      />
 
-                  {/* Seamless Protruding Right Triangle Arrow Tip */}
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 -right-[13px] w-[14px] h-full"
-                    style={{
-                      backgroundColor: theme.tipColor,
-                      clipPath: 'polygon(0 0, 100% 50%, 0 100%)',
-                    }}
-                  />
-                </div>
-
-                {/* Card Body */}
-                <div className="px-6 pt-5 pb-6 flex-1 flex flex-col justify-between space-y-5">
-                  <div className="space-y-3">
-                    {/* Optional Role Tag (Head Office / Residential Hostel) */}
-                    {(branch.isHeadOffice || branch.hasHostel) && (
-                      <div>
-                        {branch.isHeadOffice ? (
-                          <span className="inline-block text-[10px] uppercase font-extrabold tracking-wider px-2.5 py-0.5 rounded-full bg-[#102A78] text-white">
-                            Central Head Office
-                          </span>
-                        ) : (
-                          <span className={`inline-block text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full border ${theme.badgeBg}`}>
-                            Residential Hostel
-                          </span>
-                        )}
-                      </div>
-                    )}
-
-                    {/* Branch Name */}
-                    <h3 className="font-sans text-[17px] font-extrabold text-[#1E293B] group-hover:text-[#102A78] transition-colors leading-snug">
-                      {branch.name}
-                    </h3>
-
-                    {/* Contact Details */}
-                    <div className="space-y-2 text-xs text-[#64748B] leading-relaxed">
-                      <div className="flex items-start gap-2">
-                        <MapPin className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${theme.accentText}`} />
-                        <span>{branch.address}</span>
-                      </div>
-
-                      <div className="flex items-center gap-2 font-semibold text-[#1E293B] flex-wrap">
-                        <Phone className={`w-3.5 h-3.5 shrink-0 ${theme.accentText}`} />
-                        <a href={`tel:${branch.phone}`} className="hover:underline">
-                          {branch.phone}
-                        </a>
-                        {branch.alternatePhone && (
-                          <>
-                            <span className="text-slate-300">•</span>
-                            <a href={`tel:${branch.alternatePhone}`} className="hover:underline">
-                              {branch.alternatePhone}
-                            </a>
-                          </>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 text-[#64748B]">
-                        <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span>{branch.timing}</span>
+                      {/* Bottom-Left Stepped White Notch & Pastel Tag */}
+                      <div className="absolute -bottom-px left-0 z-10 max-w-[78%] rounded-tr-2xl bg-white pt-2 pr-3 pl-4">
+                        <span
+                          className={`inline-block ${theme.pastelPill} text-[10px] font-extrabold uppercase tracking-wide px-2.5 py-0.5 rounded-full truncate max-w-full`}
+                        >
+                          {notchBadgeText}
+                        </span>
                       </div>
                     </div>
 
-                    {branch.statusNotice && (
-                      <p className="text-[11px] text-amber-800 bg-amber-50 p-2.5 rounded-xl border border-amber-200 italic">
-                        {branch.statusNotice}
-                      </p>
-                    )}
-                  </div>
+                    {/* Card Body: Slim Aligned Branch Details & Footer Bar */}
+                    <div className="relative z-10 -mt-px bg-white px-4 pt-2 pb-4 flex-1 flex flex-col">
+                      <h3 className="font-sans text-[15px] font-extrabold text-[#0B2358] group-hover:text-[#174A9C] transition-colors leading-snug mb-2.5">
+                        {branch.name}
+                      </h3>
 
-                  {/* Actions Footer */}
-                  <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <a
-                      href={branch.googleMapUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className={`text-xs font-bold ${theme.accentText} hover:opacity-80 inline-flex items-center gap-1.5 transition-opacity`}
-                    >
-                      <span>Directions</span>
-                      <ExternalLink className="w-3.5 h-3.5" />
-                    </a>
+                      <div className="space-y-1.5 text-[11px] text-slate-600 leading-relaxed mb-3">
+                        <div className="flex items-start gap-2">
+                          <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                          <span>{branch.address}</span>
+                        </div>
 
-                    <button
-                      onClick={() => onOpenEnquiry(undefined, branch.name)}
-                      className={`px-3.5 py-2 rounded-lg text-white text-[11px] font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-xs ${theme.btnBg}`}
-                    >
-                      Branch Enquiry
-                    </button>
+                        <div className="flex items-center gap-2 font-semibold text-[#1E293B] flex-wrap">
+                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <a href={`tel:${branch.phone}`} className="hover:underline tabular-nums">
+                            {branch.phone}
+                          </a>
+                          {branch.alternatePhone && (
+                            <>
+                              <span className="text-slate-300">•</span>
+                              <a href={`tel:${branch.alternatePhone}`} className="hover:underline tabular-nums">
+                                {branch.alternatePhone}
+                              </a>
+                            </>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 text-slate-500">
+                          <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>{branch.timing}</span>
+                        </div>
+                      </div>
+
+                      {branch.statusNotice && (
+                        <p className="text-[10px] text-amber-800 bg-amber-50 p-2 rounded-lg border border-amber-200 italic mb-3">
+                          {branch.statusNotice}
+                        </p>
+                      )}
+
+                      {/* Anchored Bottom Action Bar */}
+                      <div className="mt-auto pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <a
+                          href={branch.googleMapUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className={`text-[11px] font-bold ${theme.linkText} inline-flex items-center gap-1 transition-colors`}
+                        >
+                          <span>Directions</span>
+                          <ExternalLink className="w-3 h-3" />
+                        </a>
+
+                        <button
+                          type="button"
+                          onClick={() => onOpenEnquiry(undefined, branch.name)}
+                          className={`${theme.ctaBtn} text-white text-[10px] font-bold uppercase tracking-wider px-3 py-2 rounded-lg transition-colors cursor-pointer shadow-xs`}
+                        >
+                          Branch Enquiry
+                        </button>
+                      </div>
+                    </div>
                   </div>
                 </div>
-                </div>
-              </div>
               );
             })}
           </div>

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { Breadcrumb } from '@/components/common/Breadcrumb';
+import { PageBanner } from '@/components/common/PageBanner';
 import { ResponsiveCategoryFilter } from '@/components/common/ResponsiveCategoryFilter';
 import { BOOKS, PUBLISHER_INFO, Book } from '@/data/books';
 import {
@@ -39,10 +40,9 @@ export const Books: React.FC<BooksPageProps> = ({ onOpenEnquiry }) => {
   });
 
   return (
-    <div className="w-full bg-white">
+    <div className="w-full bg-[#FAF8F5]">
       {/* Banner */}
-      <section className="bg-[#F4F7FC] text-[#26344D] py-16 px-4 sm:px-6 border-b border-[#E5EAF2]">
-        <div className="max-w-7xl mx-auto space-y-4 text-left">
+      <PageBanner imageSrc="/images/books-banner.jpg" imageLayout="achievement">
           <Breadcrumb
             items={[{ label: 'Books & Publications' }]}
           />
@@ -56,8 +56,7 @@ export const Books: React.FC<BooksPageProps> = ({ onOpenEnquiry }) => {
           <p className="text-base sm:text-lg text-[#64748B] max-w-3xl leading-relaxed">
             Engineered exclusively by TAF IAS Academy faculty, featuring line-by-line Samacheer Kalvi school syllabus mastery, bilingual questions, and verified answer keys.
           </p>
-        </div>
-      </section>
+      </PageBanner>
 
       {/* Main Content Area */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-12">
@@ -97,79 +96,153 @@ export const Books: React.FC<BooksPageProps> = ({ onOpenEnquiry }) => {
           ariaLabel="Filter book category"
         />
 
-        {/* Books Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {filteredBooks.map((book) => (
-            <div
-              key={book.id}
-              className="bg-white rounded-3xl p-6 border border-[#E5EAF2] hover:border-[#102A78]/30 shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between space-y-5 text-left group"
-            >
-              <div className="space-y-4">
-                {/* Book Cover */}
-                <div className="relative h-64 rounded-2xl overflow-hidden bg-[#F4F7FC] shadow-xs">
-                  <img
-                    src={book.coverImage}
-                    alt={book.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-[#102A78]/80 via-transparent to-transparent" />
-                  
-                  <div className="absolute top-3 left-3 flex items-center gap-2">
-                    <span className="px-2.5 py-0.5 rounded bg-[#102A78]/90 text-white text-[10px] font-bold uppercase tracking-wider border border-[#102A78]/30">
-                      {book.medium} Medium
-                    </span>
-                    {book.isBestSeller && (
-                      <span className="px-2 py-0.5 rounded bg-[#E6B422] text-[#102A78] text-[10px] font-extrabold uppercase tracking-wider flex items-center gap-1 shadow-xs">
-                        <Star className="w-3 h-3 fill-current" />
-                        Best Seller
-                      </span>
-                    )}
-                  </div>
+        {/* Official Study Compendium: 2-Column Featured + Numbered List */}
+        {filteredBooks.length > 0 && (() => {
+          const featuredBook = filteredBooks[0];
+          const remainingBooks = filteredBooks.slice(1);
 
-                  <div className="absolute bottom-3 left-3 right-3 text-xs text-white font-mono">
-                    {book.edition} • {book.pages} Pages
+          return (
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start text-left">
+              {/* LEFT: Featured Book Showcase (5 Cols) */}
+              <div className="lg:col-span-5 space-y-5">
+                <div className="relative rounded-3xl bg-[#EFECE6] p-8 sm:p-10 flex items-center justify-center overflow-hidden border border-[#E5E0D5] group">
+                  <div className="relative w-52 sm:w-60 h-72 sm:h-80 rounded-2xl overflow-hidden shadow-[0_24px_48px_-14px_rgba(16,42,120,0.32)] -rotate-3 group-hover:rotate-0 group-hover:scale-105 transition-all duration-500 bg-white">
+                    <img
+                      src={featuredBook.coverImage}
+                      alt={featuredBook.title}
+                      className="w-full h-full object-cover"
+                    />
                   </div>
                 </div>
 
-                {/* Details */}
-                <div className="space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#102A78]">
-                    {book.publisher}
+                <div className="flex gap-4 items-start">
+                  <span className="hidden sm:block text-[10px] font-mono font-bold uppercase tracking-widest text-[#64748B] [writing-mode:vertical-rl] rotate-180 shrink-0 pt-1">
+                    {featuredBook.edition} • {featuredBook.pages} Pages
                   </span>
-                  <h3 className="font-serif text-lg font-bold text-[#102A78] group-hover:text-[#174A9C] transition-colors leading-snug">
-                    {book.title}
-                  </h3>
-                  {book.tamilTitle && (
-                    <p className="text-xs font-serif text-[#26344D]/80">
-                      {book.tamilTitle}
+
+                  <div className="space-y-3 flex-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h3 className="font-serif text-xl sm:text-2xl font-bold text-[#102A78] leading-snug">
+                        {featuredBook.title}
+                      </h3>
+                      {featuredBook.isBestSeller && (
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded bg-[#E31B23] text-white text-[10px] font-extrabold uppercase tracking-wider">
+                          <Star className="w-3 h-3 fill-current" />
+                          Best Seller
+                        </span>
+                      )}
+                    </div>
+
+                    {featuredBook.tamilTitle && (
+                      <p className="text-xs font-serif text-[#26344D]/85">
+                        {featuredBook.tamilTitle}
+                      </p>
+                    )}
+
+                    <p className="text-xs sm:text-sm text-[#64748B] leading-relaxed line-clamp-3">
+                      {featuredBook.description}
                     </p>
-                  )}
-                  <p className="text-xs text-[#64748B] line-clamp-3 leading-relaxed">
-                    {book.description}
-                  </p>
+
+                    <div className="pt-2 flex flex-wrap items-center gap-4">
+                      <button
+                        type="button"
+                        onClick={() => onOpenEnquiry(`Book: ${featuredBook.title}`)}
+                        className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#102A78] hover:bg-[#174A9C] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-xs"
+                      >
+                        <span>Book Dispatch Enquiry</span>
+                        <ArrowRight className="w-3.5 h-3.5 text-[#FFDE59]" />
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => setSelectedBookModal(featuredBook)}
+                        className="inline-flex items-center gap-1.5 text-xs font-bold text-[#102A78] hover:text-[#174A9C] cursor-pointer"
+                      >
+                        <BookOpen className="w-3.5 h-3.5" />
+                        <span>Preview Index</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
-              {/* Action Buttons */}
-              <div className="pt-3 border-t border-[#E5EAF2] flex items-center justify-between gap-3">
-                <button
-                  onClick={() => setSelectedBookModal(book)}
-                  className="text-xs font-bold text-[#102A78] hover:text-[#174A9C] flex items-center gap-1 cursor-pointer"
-                >
-                  <FileText className="w-3.5 h-3.5 text-[#102A78]" />
-                  <span>Preview Index</span>
-                </button>
+              {/* RIGHT: Numbered Compendium List (7 Cols) */}
+              <div className="lg:col-span-7 divide-y divide-slate-200/80">
+                {(remainingBooks.length > 0 ? remainingBooks : [featuredBook]).map((book, idx) => {
+                  const num = String(idx + 1).padStart(2, '0');
+                  return (
+                    <div
+                      key={book.id}
+                      className="py-6 first:pt-0 last:pb-0 flex flex-col sm:flex-row gap-5 items-start group"
+                    >
+                      <span className="font-serif text-3xl sm:text-4xl font-black text-slate-300 leading-none select-none tabular-nums shrink-0 pt-1">
+                        {num}
+                      </span>
 
-                <button
-                  onClick={() => onOpenEnquiry(`Book: ${book.title}`)}
-                  className="px-3.5 py-2 rounded-xl bg-[#102A78] hover:bg-[#174A9C] text-white text-xs font-bold uppercase tracking-wider transition-colors cursor-pointer shadow-2xs"
-                >
-                  Book Dispatch Enquiry
-                </button>
+                      <div className="w-20 h-28 rounded-xl overflow-hidden bg-white border border-slate-200 shadow-sm shrink-0">
+                        <img
+                          src={book.coverImage}
+                          alt={book.title}
+                          className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                        />
+                      </div>
+
+                      <div className="flex-1 space-y-2 min-w-0">
+                        <h3 className="font-serif text-lg sm:text-xl font-bold text-[#102A78] group-hover:text-[#174A9C] transition-colors leading-snug">
+                          {book.title}
+                        </h3>
+
+                        <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-[#64748B]">
+                          <span>{book.edition}</span>
+                          <span>•</span>
+                          <span>{book.pages} Pages</span>
+                          <span>•</span>
+                          <span>{book.medium} Medium</span>
+                          {book.isBestSeller && (
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-[#FEF3C7] text-[#92400E] text-[10px] font-extrabold uppercase">
+                              <Star className="w-2.5 h-2.5 fill-current" />
+                              Best Seller
+                            </span>
+                          )}
+                        </div>
+
+                        {book.tamilTitle && (
+                          <p className="text-xs font-serif text-[#26344D]/80">
+                            {book.tamilTitle}
+                          </p>
+                        )}
+
+                        <p className="text-xs text-[#64748B] line-clamp-2 leading-relaxed">
+                          {book.description}
+                        </p>
+
+                        <div className="pt-1 flex items-center justify-between gap-4">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedBookModal(book)}
+                            className="inline-flex items-center gap-1.5 text-xs font-bold text-[#102A78] hover:text-[#174A9C] cursor-pointer"
+                          >
+                            <BookOpen className="w-3.5 h-3.5" />
+                            <span>Preview Index</span>
+                          </button>
+
+                          <button
+                            type="button"
+                            onClick={() => onOpenEnquiry(`Book: ${book.title}`)}
+                            className="inline-flex items-center gap-1 text-xs font-bold text-[#102A78] hover:text-[#E31B23] transition-colors cursor-pointer"
+                          >
+                            <span>Enquire</span>
+                            <ArrowRight className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
-          ))}
-        </div>
+          );
+        })()}
 
       </div>
 

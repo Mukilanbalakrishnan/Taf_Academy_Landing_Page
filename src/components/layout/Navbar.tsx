@@ -75,10 +75,8 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnquiry }) => {
   return (
     <header
       ref={navRef}
-      className={`sticky top-0 z-50 w-full transition-all duration-300 bg-white ${
-        isScrolled
-          ? 'shadow-md border-b border-[#E5EAF2] py-2'
-          : 'border-b border-[#E5EAF2] py-2.5'
+      className={`sticky top-0 z-50 w-full border-b border-[#E5EAF2] bg-white py-2.5 transition-shadow duration-300 ${
+        isScrolled ? 'shadow-md' : ''
       }`}
     >
       <div className="w-full px-4 sm:px-6 lg:px-10 flex items-center justify-between gap-3">
@@ -127,49 +125,57 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnquiry }) => {
                   {/* Mega Menu Dropdown — centered against the full header so it never clips off-screen */}
                   {activeDropdown === item.title && (
                     <div className="absolute top-full left-1/2 -translate-x-1/2 w-[960px] max-w-[calc(100vw-2rem)] pt-1.5 z-50 whitespace-normal">
-                      <div className="bg-white border border-[#E5EAF2] rounded-2xl shadow-2xl p-6 grid grid-cols-4 gap-6 animate-in fade-in duration-200 text-left">
+                      <div className="bg-white border border-[#E2E8F0] rounded-2xl shadow-2xl p-5 grid grid-cols-4 divide-x divide-[#E2E8F0] animate-in fade-in duration-200 text-left">
                         {item.megaGroups?.map((group) => (
-                          <div key={group.category} className="space-y-3">
+                          <div key={group.category} className="space-y-3 px-4 first:pl-0 last:pr-0">
                             <div className="border-b border-[#E5EAF2] pb-2">
                               <span className="text-[11px] font-extrabold text-[#102A78] tracking-wider uppercase flex items-center gap-1.5">
-                                <span className="w-1.5 h-1.5 rounded-full bg-[#E31B23]" />
+                                <span className="w-1.5 h-1.5 rounded-full bg-[#0B2358]" />
                                 {group.category}
                               </span>
                             </div>
                             <ul className="space-y-1.5">
-                              {group.items.map((subItem) => (
-                                <li key={subItem.title}>
-                                  <Link
-                                    to={subItem.href}
-                                    className="group/item block p-2 rounded-xl hover:bg-[#F4F7FC] transition-colors"
-                                  >
-                                    <div className="flex items-center justify-between gap-2">
-                                      <span className="text-xs font-bold text-[#102A78] group-hover/item:text-[#E31B23] transition-colors">
-                                        {subItem.title}
-                                      </span>
-                                      {subItem.badge && (
-                                        <span className="text-[9px] uppercase px-1.5 py-0.5 rounded bg-amber-50 text-[#B88E12] font-bold border border-amber-200 shrink-0">
-                                          {subItem.badge}
+                              {group.items.map((subItem) => {
+                                const isSubItemActive = location.pathname === subItem.href;
+                                return (
+                                  <li key={subItem.title}>
+                                    <Link
+                                      to={subItem.href}
+                                      aria-current={isSubItemActive ? 'page' : undefined}
+                                      className={`group/item block rounded-xl border p-2 transition-colors ${
+                                        isSubItemActive
+                                          ? 'border-[#E5EAF2] bg-[#F4F7FC]'
+                                          : 'border-transparent hover:bg-[#F8FAFC]'
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between gap-2">
+                                        <span className="text-xs font-bold text-[#102A78] group-hover/item:text-[#DC2626] transition-colors">
+                                          {subItem.title}
                                         </span>
+                                        {subItem.badge && (
+                                          <span className="text-[8px] uppercase px-1.5 py-0.5 rounded-full bg-[#EFF6FF] text-[#102A63] font-extrabold border border-[#DBEAFE] shrink-0">
+                                            {subItem.badge}
+                                          </span>
+                                        )}
+                                      </div>
+                                      {subItem.description && (
+                                        <p className="text-[9px] leading-relaxed text-[#64748B] line-clamp-2 mt-0.5 group-hover/item:text-[#26344D]">
+                                          {subItem.description}
+                                        </p>
                                       )}
-                                    </div>
-                                    {subItem.description && (
-                                      <p className="text-[10px] text-[#64748B] line-clamp-1 mt-0.5 group-hover/item:text-[#26344D]">
-                                        {subItem.description}
-                                      </p>
-                                    )}
-                                  </Link>
-                                </li>
-                              ))}
+                                    </Link>
+                                  </li>
+                                );
+                              })}
                             </ul>
                           </div>
                         ))}
 
                         {/* Bottom Banner in Mega Menu */}
-                        <div className="col-span-4 bg-[#F4F7FC] border border-[#E5EAF2] rounded-xl p-4 flex items-center justify-between gap-4">
+                        <div className="col-span-4 bg-[#EFF6FF] border border-[#DBEAFE] rounded-xl p-4 flex items-center justify-between gap-4">
                           <div className="flex items-center gap-3">
-                            <div className="w-9 h-9 rounded-xl bg-white border border-[#E5EAF2] text-[#102A78] flex items-center justify-center font-bold shrink-0 shadow-xs">
-                              <Sparkles className="w-4 h-4 text-[#E31B23]" />
+                            <div className="w-9 h-9 rounded-xl bg-white border border-[#DBEAFE] text-[#102A78] flex items-center justify-center font-bold shrink-0 shadow-xs">
+                              <Sparkles className="w-4 h-4 text-[#0B2358]" />
                             </div>
                             <div>
                               <p className="text-xs font-bold text-[#102A78]">
@@ -185,7 +191,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenEnquiry }) => {
                               setActiveDropdown(null);
                               onOpenEnquiry();
                             }}
-                            className="px-4 py-2 bg-[#102A78] hover:bg-[#174A9C] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer shrink-0 shadow-xs"
+                            className="px-4 py-2 bg-[#0B2358] hover:bg-[#102A63] text-white text-xs font-bold rounded-lg transition-colors cursor-pointer shrink-0 shadow-xs"
                           >
                             Book Free Guidance
                           </button>

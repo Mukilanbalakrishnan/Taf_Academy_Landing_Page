@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { AnnouncementBar } from '@/components/layout/AnnouncementBar';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { ScrollToTop } from '@/components/common/ScrollToTop';
 import { AdmissionModal } from '@/components/common/AdmissionModal';
+import { MagicBentoEffects } from '@/components/common/MagicBentoEffects';
 
 // Pages
 import { Home } from '@/pages/Home';
@@ -22,6 +24,26 @@ import { CurrentAffairs } from '@/pages/CurrentAffairs';
 import { Careers } from '@/pages/Careers';
 import { Contact } from '@/pages/Contact';
 
+const RouteTransition: React.FC<React.PropsWithChildren> = ({ children }) => {
+  const location = useLocation();
+  const reduceMotion = useReducedMotion();
+
+  return (
+    <AnimatePresence mode="wait" initial={!reduceMotion}>
+      <motion.div
+        key={location.pathname}
+        className="flex-1 w-full"
+        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+        transition={{ duration: reduceMotion ? 0 : 0.24, ease: 'easeOut' }}
+      >
+        <Routes location={location}>{children}</Routes>
+      </motion.div>
+    </AnimatePresence>
+  );
+};
+
 export const App: React.FC = () => {
   const [admissionModalOpen, setAdmissionModalOpen] = useState(false);
   const [selectedCourseForModal, setSelectedCourseForModal] = useState<string>('TNPSC Group 1');
@@ -36,6 +58,7 @@ export const App: React.FC = () => {
   return (
     <Router>
       <ScrollToTop />
+      <MagicBentoEffects />
       
       {/* SECTION 01 — ANNOUNCEMENT BAR */}
       <AnnouncementBar onEnquireClick={() => handleOpenEnquiry()} />
@@ -44,8 +67,7 @@ export const App: React.FC = () => {
       <Navbar onOpenEnquiry={handleOpenEnquiry} />
 
       {/* MULTI-PAGE APPLICATION ROUTES */}
-      <div className="flex-1 w-full">
-        <Routes>
+      <RouteTransition>
           {/* Home */}
           <Route path="/" element={<Home onOpenEnquiry={handleOpenEnquiry} />} />
 
@@ -153,8 +175,7 @@ export const App: React.FC = () => {
 
           {/* Catch-all redirect to Home */}
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </div>
+      </RouteTransition>
 
       {/* SECTION 16 — FOOTER */}
       <Footer />

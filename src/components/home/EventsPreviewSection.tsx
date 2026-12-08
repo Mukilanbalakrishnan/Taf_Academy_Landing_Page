@@ -1,5 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useInView, useReducedMotion } from 'framer-motion';
 import {
   Calendar,
   ArrowRight,
@@ -64,10 +65,23 @@ const EVENT_CONFIGS: Record<string, EventVisualConfig> = {
 };
 
 export const EventsPreviewSection: React.FC = () => {
+  const AUTO_ADVANCE_MS = 5500;
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
+  const [activeIndex, setActiveIndex] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
-  const scrollRef = useRef<HTMLDivElement>(null);
-  const activeIdxRef = useRef(0);
+  const [viewportWidth, setViewportWidth] = useState<number>(() =>
+    typeof window !== 'undefined' ? window.innerWidth : 1280
+  );
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const isInView = useInView(sectionRef, { amount: 0.25 });
+  const prefersReducedMotion = useReducedMotion();
+  const touchStartX = useRef<number | null>(null);
+
+  useEffect(() => {
+    const onResize = () => setViewportWidth(window.innerWidth);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
 
   // Expanded event dataset matching reference cards
   const allEvents: (AcademyEvent & { visualConfig: EventVisualConfig })[] = [
@@ -125,93 +139,78 @@ export const EventsPreviewSection: React.FC = () => {
       ? allEvents.slice(0, 5)
       : allEvents.filter((evt) => evt.category === selectedCategory);
 
-  const scrollToSlide = (nextIdx: number) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const children = Array.from(el.children) as HTMLElement[];
-    const target = children[nextIdx];
-    if (target) {
-      const targetLeft =
-        target.offsetLeft - (el.clientWidth - target.offsetWidth) / 2;
-      el.scrollTo({ left: Math.max(0, targetLeft), behavior: 'smooth' });
-      activeIdxRef.current = nextIdx;
-    }
+  const total = filteredEvents.length;
+  const safeActiveIndex = total > 0 ? activeIndex % total : 0;
+
+  const handlePrev = () => {
+    if (total <= 1) return;
+    setActiveIndex((prev) => (prev - 1 + total) % total);
   };
 
-  const scroll = (direction: 'left' | 'right') => {
-    if (!scrollRef.current || filteredEvents.length === 0) return;
-    const total = filteredEvents.length;
-    const nextIdx =
-      direction === 'right'
-        ? (activeIdxRef.current + 1) % total
-        : (activeIdxRef.current - 1 + total) % total;
-    scrollToSlide(nextIdx);
+  const handleNext = () => {
+    if (total <= 1) return;
+    setActiveIndex((prev) => (prev + 1) % total);
   };
 
-  // Auto-advance every 2 seconds when horizontally scrollable (mobile/tablet slider)
+  // Auto-advance after comfortable reading time when section is in view
   useEffect(() => {
-    activeIdxRef.current = 0;
-  }, [selectedCategory]);
-
-  useEffect(() => {
-    if (isPaused || filteredEvents.length <= 1) return;
+    if (!isInView || isPaused || prefersReducedMotion || total <= 1) return;
     const timer = setInterval(() => {
-      const el = scrollRef.current;
-      if (!el) return;
-      if (el.scrollWidth <= el.clientWidth + 4) return;
-      const nextIdx = (activeIdxRef.current + 1) % filteredEvents.length;
-      scrollToSlide(nextIdx);
-    }, 2000);
+      setActiveIndex((prev) => (prev + 1) % total);
+    }, AUTO_ADVANCE_MS);
     return () => clearInterval(timer);
-  }, [isPaused, filteredEvents.length]);
+  }, [isInView, isPaused, prefersReducedMotion, total, safeActiveIndex]);
 
-  /**
-   * Inverted U (∩) Arch Curve Styling:
-   * Center Apex Card sits elevated with 0deg rotation and shadow-2xl.
-   * Flanking cards curve downward with subtle outward tilts:
-   * Left: counter-clockwise tilt (-3.5deg to -7deg), dipped downward
-   * Right: clockwise tilt (+3.5deg to +7deg), dipped downward
-   */
-  const getCardArchClass = (index: number, total: number) => {
-    if (total === 1) {
-      return 'lg:-translate-y-2 lg:scale-[1.02] shadow-2xl ring-1 ring-[#174A9C]/10';
-    }
-    if (total === 2) {
-      return index === 0
-        ? 'lg:translate-y-2 lg:-rotate-[2.5deg] origin-bottom lg:z-10 hover:lg:translate-y-0 hover:lg:rotate-0'
-        : 'lg:translate-y-2 lg:rotate-[2.5deg] origin-bottom lg:z-10 hover:lg:translate-y-0 hover:lg:rotate-0';
-    }
-    if (total === 3) {
-      if (index === 0) {
-        return 'lg:translate-y-6 lg:-rotate-[4.5deg] origin-bottom lg:z-10 hover:lg:translate-y-1 hover:lg:rotate-0 hover:lg:scale-[1.02] hover:lg:z-30';
-      }
-      if (index === 1) {
-        return 'lg:-translate-y-4 lg:rotate-0 lg:scale-[1.04] lg:z-20 shadow-2xl ring-1 ring-[#174A9C]/15 hover:lg:-translate-y-6 hover:lg:scale-[1.06] hover:lg:z-30';
-      }
-      return 'lg:translate-y-6 lg:rotate-[4.5deg] origin-bottom lg:z-10 hover:lg:translate-y-1 hover:lg:rotate-0 hover:lg:scale-[1.02] hover:lg:z-30';
-    }
+  // Compute signed circular offset from activeIndex (-2, -1, 0, +1, +2)
+  const getDepthOffset = (index: number) => {
+    if (total <= 1) return 0;
+    let diff = index - safeActiveIndex;
+    if (diff > total / 2) diff -= total;
+    if (diff < -total / 2) diff += total;
+    return diff;
+  };
 
-    // 5-Card Inverted U Arch
-    const mid = (total - 1) / 2;
-    const diff = index - mid;
-
-    if (Math.abs(diff) < 0.6) {
-      // Center Apex Card (Highest)
-      return 'lg:-translate-y-3 xl:-translate-y-4 lg:rotate-0 lg:scale-[1.04] lg:z-20 shadow-2xl ring-1 ring-[#174A9C]/15 hover:lg:-translate-y-5 hover:lg:scale-[1.06] hover:lg:z-30';
-    } else if (Math.abs(diff) < 1.6) {
-      // Mid-level Flanking Cards
-      const rot = diff < 0 ? 'lg:-rotate-[3deg] xl:-rotate-[3.5deg]' : 'lg:rotate-[3deg] xl:rotate-[3.5deg]';
-      return `lg:translate-y-3 xl:translate-y-4 ${rot} origin-bottom lg:z-15 hover:lg:translate-y-0 hover:lg:rotate-0 hover:lg:scale-[1.03] hover:lg:z-30`;
-    } else {
-      // Outer Dipped Flanking Cards
-      const rot = diff < 0 ? 'lg:-rotate-[6deg] xl:-rotate-[6.5deg]' : 'lg:rotate-[6deg] xl:rotate-[6.5deg]';
-      return `lg:translate-y-8 xl:translate-y-10 ${rot} origin-bottom lg:z-10 hover:lg:translate-y-2 hover:lg:rotate-0 hover:lg:scale-[1.02] hover:lg:z-30`;
+  const getDepthTransform = (offset: number) => {
+    const abs = Math.abs(offset);
+    if (abs === 0) {
+      return { x: 0, scale: 1, rotateY: 0, opacity: 1, zIndex: 30 };
     }
+    const isDesktop = viewportWidth >= 1024;
+    const isTablet = viewportWidth >= 640 && viewportWidth < 1024;
+    const step1 = isDesktop ? 285 : isTablet ? 205 : 42;
+    const step2 = isDesktop ? 495 : isTablet ? 345 : 70;
+
+    if (abs === 1) {
+      return {
+        x: offset * step1,
+        scale: isDesktop ? 0.85 : isTablet ? 0.84 : 0.88,
+        rotateY: offset * -14,
+        opacity: isDesktop || isTablet ? 0.9 : 0.45,
+        zIndex: 20,
+      };
+    }
+    if (abs === 2) {
+      return {
+        x: (offset > 0 ? 1 : -1) * step2,
+        scale: isDesktop ? 0.72 : 0.7,
+        rotateY: offset * -22,
+        opacity: isDesktop ? 0.62 : isTablet ? 0.4 : 0,
+        zIndex: 10,
+      };
+    }
+    return {
+      x: offset * 240,
+      scale: 0.6,
+      rotateY: 0,
+      opacity: 0,
+      zIndex: 0,
+    };
   };
 
   return (
     <section
-      className="bg-[#FAF9F6] pt-14 sm:pt-16 pb-20 sm:pb-28 px-4 sm:px-6 lg:px-8 border-b border-[#E5EAF2] select-none relative overflow-hidden"
+      ref={sectionRef}
+      className="bg-[#FAF9F6] pt-14 sm:pt-16 pb-16 sm:pb-20 px-4 sm:px-6 lg:px-8 border-b border-[#E5EAF2] select-none relative overflow-hidden"
       id="academy-events"
     >
       {/* ----------------- ORGANIC BACKGROUND SHAPE BLOBS (Matching Reference) ----------------- */}
@@ -260,59 +259,107 @@ export const EventsPreviewSection: React.FC = () => {
             value={selectedCategory}
             onChange={(val) => {
               setSelectedCategory(val);
-              if (scrollRef.current) {
-                scrollRef.current.scrollTo({ left: 0, behavior: 'smooth' });
-              }
+              setActiveIndex(0);
             }}
             ariaLabel="Filter academy events"
             variant="soft"
           />
 
-          {/* Carousel Navigation (< > Arrows) (Moved to Top) */}
-          <div className="flex items-center gap-2 shrink-0 self-end sm:self-center">
-            <button
-              onClick={() => scroll('left')}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-[#102A78] flex items-center justify-center shadow-xs hover:shadow-md transition-all cursor-pointer active:scale-95"
+          {/* Carousel Navigation (< > Arrows + Slide Counter) */}
+          <div className="flex items-center gap-2.5 shrink-0 self-end sm:self-center">
+            <span className="text-xs font-bold text-[#102A78] px-2 tabular-nums">
+              {safeActiveIndex + 1} / {total}
+            </span>
+            <motion.button
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
+              onClick={handlePrev}
+              disabled={total <= 1}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-300 bg-white hover:bg-[#102A78] text-[#102A78] hover:text-white flex items-center justify-center shadow-xs hover:shadow-md transition-all cursor-pointer disabled:opacity-40"
               title="Previous Events"
               aria-label="Previous Events"
             >
               <ChevronLeft className="w-5 h-5" />
-            </button>
-            <button
-              onClick={() => scroll('right')}
-              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-300 bg-white hover:bg-slate-50 text-[#102A78] flex items-center justify-center shadow-xs hover:shadow-md transition-all cursor-pointer active:scale-95"
+            </motion.button>
+            <motion.button
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.92 }}
+              onClick={handleNext}
+              disabled={total <= 1}
+              className="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-300 bg-white hover:bg-[#102A78] text-[#102A78] hover:text-white flex items-center justify-center shadow-xs hover:shadow-md transition-all cursor-pointer disabled:opacity-40"
               title="Next Events"
               aria-label="Next Events"
             >
               <ChevronRight className="w-5 h-5" />
-            </button>
+            </motion.button>
           </div>
         </div>
 
-        {/* ----------------- CAROUSEL CARDS: MOBILE 1-CARD AUTO-SLIDER + DESKTOP INVERTED U ARCH (∩) ----------------- */}
+        {/* ----------------- 3D DEPTH CAROUSEL STAGE (Centered Large Active Card + Flanking Depth Cards) ----------------- */}
         <div
-          ref={scrollRef}
           onMouseEnter={() => setIsPaused(true)}
           onMouseLeave={() => setIsPaused(false)}
-          onTouchStart={() => setIsPaused(true)}
-          onTouchEnd={() => setIsPaused(false)}
-          className="flex items-center justify-start lg:justify-center gap-0 md:gap-4 xl:gap-5 overflow-x-auto scrollbar-none pt-10 sm:pt-14 pb-20 sm:pb-28 md:px-2 snap-x snap-mandatory scroll-smooth"
+          onTouchStart={(e) => {
+            setIsPaused(true);
+            touchStartX.current = e.touches[0].clientX;
+          }}
+          onTouchEnd={(e) => {
+            setIsPaused(false);
+            if (touchStartX.current === null) return;
+            const diff = touchStartX.current - e.changedTouches[0].clientX;
+            if (diff > 45) handleNext();
+            else if (diff < -45) handlePrev();
+            touchStartX.current = null;
+          }}
+          className="relative w-full h-[490px] sm:h-[520px] flex items-center justify-center [perspective:1200px] overflow-visible pt-2"
         >
+          {/* Floating Left Previous Button */}
+          {total > 1 && (
+            <motion.button
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+              onClick={handlePrev}
+              aria-label="Previous Event"
+              className="hidden sm:flex absolute left-1 md:left-4 lg:left-6 z-40 w-11 h-11 rounded-full bg-white/95 hover:bg-[#102A78] text-[#102A78] hover:text-white border border-[#DCE5F2] shadow-lg items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </motion.button>
+          )}
+
+          {/* Depth Cards */}
           {filteredEvents.map((evt, index) => {
             const config = evt.visualConfig;
-            const archClass = getCardArchClass(index, filteredEvents.length);
+            const offset = getDepthOffset(index);
+            const depth = getDepthTransform(offset);
+            const isCenter = offset === 0;
 
             return (
-              <div
+              <motion.div
                 key={evt.id}
-                className="w-full md:w-auto shrink-0 snap-center flex justify-center px-3 md:p-0"
-              >
-              <div
-                className={`w-full max-w-[310px] sm:w-[275px] lg:w-[255px] xl:w-[270px] 2xl:w-[280px] h-[450px] sm:h-[465px] rounded-[2.2rem] bg-white p-5 sm:p-5.5 shadow-xl hover:shadow-2xl border border-black/5 transition-all duration-500 ease-out flex flex-col justify-between shrink-0 group cursor-pointer ${archClass}`}
+                initial={false}
+                animate={{
+                  x: depth.x,
+                  scale: depth.scale,
+                  rotateY: prefersReducedMotion ? 0 : depth.rotateY,
+                  opacity: depth.opacity,
+                }}
+                transition={{
+                  type: 'spring',
+                  stiffness: 230,
+                  damping: 26,
+                  mass: 0.9,
+                }}
+                style={{ zIndex: depth.zIndex }}
+                onClick={() => {
+                  if (!isCenter) setActiveIndex(index);
+                }}
+                className={`absolute w-[305px] sm:w-[375px] md:w-[410px] lg:w-[430px] h-[460px] sm:h-[485px] rounded-[2.2rem] bg-white p-5 sm:p-6 border transition-[box-shadow,border-color] duration-300 flex flex-col justify-between overflow-hidden group ${
+                  isCenter
+                    ? 'border-[#174A9C]/25 shadow-[0_28px_64px_-18px_rgba(16,42,120,0.28)] ring-1 ring-[#174A9C]/10 cursor-default'
+                    : 'border-black/5 shadow-xl cursor-pointer hover:border-[#174A9C]/35'
+                }`}
               >
                 {/* ----------------- TOP PREVIEW BOX (Pastel Gradient with Floating Pills & Glow) ----------------- */}
                 <div
-                  className={`w-full h-[195px] sm:h-[205px] rounded-2xl bg-gradient-to-br ${config.bgGradient} p-3.5 sm:p-4 relative overflow-hidden flex flex-col justify-between border border-black/5`}
+                  className={`w-full h-[210px] sm:h-[225px] rounded-2xl bg-gradient-to-br ${config.bgGradient} p-4 relative overflow-hidden flex flex-col justify-between border border-black/5`}
                 >
                   {/* Subtle Ambient Aura */}
                   <div
@@ -321,13 +368,13 @@ export const EventsPreviewSection: React.FC = () => {
 
                   {/* Top Floating Tags Bar */}
                   <div className="relative z-10 flex items-center justify-between gap-2">
-                    <span className="text-[9.5px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/85 backdrop-blur-xs text-[#102A78] border border-white/60 shadow-2xs">
+                    <span className="text-[10px] font-extrabold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/90 backdrop-blur-xs text-[#102A78] border border-white/60 shadow-2xs">
                       {evt.category}
                     </span>
 
-                    <div className="flex items-center gap-1 text-[9.5px] font-semibold text-[#64748B] bg-white/80 backdrop-blur-xs px-2 py-0.5 rounded-full border border-white/50">
-                      <MapPin className="w-2.5 h-2.5 text-[#174A9C] shrink-0" />
-                      <span className="truncate max-w-[70px]">
+                    <div className="flex items-center gap-1 text-[10px] font-semibold text-[#64748B] bg-white/85 backdrop-blur-xs px-2.5 py-0.5 rounded-full border border-white/50">
+                      <MapPin className="w-3 h-3 text-[#174A9C] shrink-0" />
+                      <span className="truncate max-w-[110px]">
                         {evt.location.split(',')[0].split('&')[0].trim()}
                       </span>
                     </div>
@@ -335,23 +382,23 @@ export const EventsPreviewSection: React.FC = () => {
 
                   {/* Center Content: Realistic Image with Soft Glass Frame */}
                   <div className="relative z-10 my-auto flex items-center justify-center">
-                    <div className="w-full h-24 rounded-xl overflow-hidden shadow-sm relative group-hover:scale-105 transition-transform duration-300">
+                    <div className="w-full h-28 sm:h-32 rounded-xl overflow-hidden shadow-md relative group-hover:scale-[1.03] transition-transform duration-300">
                       <img
                         src={evt.coverImage}
                         alt={evt.title}
                         className="w-full h-full object-cover"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
-                      <span className="absolute bottom-1.5 left-2 text-[9.5px] font-bold text-white tracking-wide truncate pr-2">
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/55 via-transparent to-transparent" />
+                      <span className="absolute bottom-2 left-2.5 text-[10px] font-bold text-white tracking-wide truncate pr-2">
                         {evt.dateLabel}
                       </span>
                     </div>
                   </div>
 
-                  {/* Bottom Action / Highlight Tag (Matching "Create a run" / "Literature" Pills in Reference) */}
+                  {/* Bottom Highlight Tag */}
                   <div className="relative z-10 flex justify-end">
                     <span
-                      className={`text-[9.5px] font-extrabold px-2.5 py-0.5 rounded-full border shadow-2xs ${config.pillBg}`}
+                      className={`text-[10px] font-extrabold px-2.5 py-0.5 rounded-full border shadow-2xs ${config.pillBg}`}
                     >
                       {config.pillText}
                     </span>
@@ -359,18 +406,17 @@ export const EventsPreviewSection: React.FC = () => {
                 </div>
 
                 {/* ----------------- BOTTOM EDITORIAL TYPOGRAPHY ----------------- */}
-                <div className="flex-1 flex flex-col justify-between pt-3.5">
-                  <div className="space-y-1">
-                    <h3 className="font-serif text-base sm:text-lg font-bold text-[#102A78] leading-snug group-hover:text-[#174A9C] transition-colors line-clamp-2">
+                <div className="flex-1 flex flex-col justify-between pt-4">
+                  <div className="space-y-1.5 text-left">
+                    <h3 className="font-serif text-lg sm:text-xl font-bold text-[#102A78] leading-snug group-hover:text-[#174A9C] transition-colors line-clamp-2">
                       {evt.title}
                     </h3>
-                    <p className="text-xs text-[#64748B] font-medium leading-relaxed line-clamp-2">
+                    <p className="text-xs sm:text-[13px] text-[#64748B] font-medium leading-relaxed line-clamp-2">
                       {evt.summary}
                     </p>
                   </div>
 
-                  {/* Bottom "Learn More >" Link (Exact Reference Copy) */}
-                  <div className="pt-2.5">
+                  <div className="pt-3 flex items-center justify-between">
                     <Link
                       to="/events"
                       className="text-xs font-bold text-[#102A78] group-hover:text-[#E31B23] inline-flex items-center gap-1.5 transition-colors group/link"
@@ -378,14 +424,65 @@ export const EventsPreviewSection: React.FC = () => {
                       <span>Learn More</span>
                       <ArrowRight className="w-3.5 h-3.5 group-hover/link:translate-x-1 transition-transform" />
                     </Link>
+
+                    {!isCenter && (
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#174A9C]/70">
+                        Click to focus
+                      </span>
+                    )}
                   </div>
                 </div>
 
-              </div>
-              </div>
+                {/* Auto-Advance Reading Progress Bar on Active Center Card */}
+                {isCenter && isInView && !prefersReducedMotion && !isPaused && total > 1 && (
+                  <motion.span
+                    key={`event-progress-${evt.id}-${safeActiveIndex}`}
+                    aria-hidden="true"
+                    initial={{ scaleX: 0 }}
+                    animate={{ scaleX: 1 }}
+                    transition={{ duration: AUTO_ADVANCE_MS / 1000, ease: 'linear' }}
+                    className="pointer-events-none absolute inset-x-0 bottom-0 h-[3.5px] origin-left bg-gradient-to-r from-[#102A78] via-[#E6B422] to-[#E31B23]"
+                  />
+                )}
+              </motion.div>
             );
           })}
+
+          {/* Floating Right Next Button */}
+          {total > 1 && (
+            <motion.button
+              whileHover={prefersReducedMotion ? undefined : { scale: 1.08 }}
+              whileTap={prefersReducedMotion ? undefined : { scale: 0.94 }}
+              onClick={handleNext}
+              aria-label="Next Event"
+              className="hidden sm:flex absolute right-1 md:right-4 lg:right-6 z-40 w-11 h-11 rounded-full bg-white/95 hover:bg-[#102A78] text-[#102A78] hover:text-white border border-[#DCE5F2] shadow-lg items-center justify-center transition-colors cursor-pointer"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </motion.button>
+          )}
         </div>
+
+        {/* Bottom Indicator Dots */}
+        {total > 1 && (
+          <div className="flex items-center justify-center gap-2 pt-1">
+            {filteredEvents.map((evt, idx) => {
+              const isActive = idx === safeActiveIndex;
+              return (
+                <button
+                  key={evt.id}
+                  type="button"
+                  onClick={() => setActiveIndex(idx)}
+                  aria-label={`View ${evt.title}`}
+                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
+                    isActive
+                      ? 'w-7 bg-[#102A78]'
+                      : 'w-2 bg-[#CBD5E1] hover:bg-[#174A9C]/60'
+                  }`}
+                />
+              );
+            })}
+          </div>
+        )}
 
       </div>
     </section>

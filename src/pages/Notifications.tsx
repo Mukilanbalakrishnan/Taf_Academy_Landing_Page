@@ -26,8 +26,24 @@ export const Notifications: React.FC = () => {
   return (
     <div className="w-full bg-white">
       {/* Banner */}
-      <section className="bg-[#F4F7FC] text-[#26344D] py-16 px-4 sm:px-6 border-b border-[#E5EAF2]">
-        <div className="max-w-7xl mx-auto space-y-4 text-left">
+      <section className="relative overflow-hidden bg-[#F4F7FC] text-[#26344D] py-12 sm:py-16 px-4 sm:px-6 border-b border-[#E5EAF2] min-h-[260px] sm:min-h-[300px] flex items-center">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-y-0 right-0 w-full md:w-[68%] lg:w-[62%] banner-image-fade select-none"
+        >
+          <img
+            src="/images/notifications-banner.jpg"
+            alt=""
+            decoding="sync"
+            className="w-full h-full object-contain object-right opacity-100"
+          />
+        </div>
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#F4F7FC] via-[#F4F7FC]/75 to-transparent md:from-[#F4F7FC] md:via-[#F4F7FC]/35 md:to-transparent"
+        />
+
+        <div className="relative z-10 w-full max-w-7xl mx-auto space-y-4 text-left">
           <Breadcrumb
             items={[{ label: 'Notifications & Gazette' }]}
           />

@@ -81,6 +81,29 @@
   font-family: var(--font-body);
 }
 
+.banner-image-fade {
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    rgba(0, 0, 0, 0.02) 18%,
+    rgba(0, 0, 0, 0.15) 32%,
+    rgba(0, 0, 0, 0.48) 48%,
+    rgba(0, 0, 0, 0.82) 64%,
+    rgba(0, 0, 0, 0.97) 78%,
+    #000 90%,
+    #000 100%
+  );
+}
+
+.courses-banner-mobile-fade {
+  background-image: linear-gradient(
+    to right,
+    #F8FAFC 0%,
+    rgba(248, 250, 252, 0.96) 68%,
+    rgba(248, 250, 252, 0.28) 100%
+  );
+}
+
 /* Smooth custom scrollbars in brand colors */
 ::-webkit-scrollbar {
   width: 8px;
@@ -108,4 +131,221 @@
 
 .scrollbar-none::-webkit-scrollbar {
   display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .magic-bento-card[data-magic-bento-active] {
+    isolation: isolate;
+  }
+
+  .magic-bento-card[data-magic-bento-active][data-magic-bento-position="relative"] {
+    position: relative;
+  }
+
+  .magic-bento-card__spotlight,
+  .magic-bento-card__pixels,
+  .magic-bento-card__reflection,
+  .magic-bento-card__border,
+  .magic-bento-card__glow,
+  .magic-bento-card__ripple {
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .magic-bento-card__spotlight {
+    z-index: -1;
+    inset: 0;
+    background: radial-gradient(
+      circle clamp(100px, 65vw, 280px) at var(--magic-x, 50%) var(--magic-y, 50%),
+      rgba(11, 35, 88, 0.12),
+      transparent 72%
+    );
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+
+  .magic-bento-card[data-magic-bento-active] > .magic-bento-card__spotlight {
+    opacity: 1;
+  }
+
+  .magic-bento-card__pixels {
+    z-index: -1;
+    inset: 0;
+    background-image: radial-gradient(circle, rgba(11, 35, 88, 0.28) 1px, transparent 1.5px);
+    background-size: clamp(5px, 1.8vw, 7px) clamp(5px, 1.8vw, 7px);
+    -webkit-mask-image: radial-gradient(
+      circle clamp(80px, 55vw, 190px) at var(--magic-x, 50%) var(--magic-y, 50%),
+      #000 0%,
+      transparent 82%
+    );
+    mask-image: radial-gradient(
+      circle clamp(80px, 55vw, 190px) at var(--magic-x, 50%) var(--magic-y, 50%),
+      #000 0%,
+      transparent 82%
+    );
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+
+  .magic-bento-card[data-magic-bento-active] > .magic-bento-card__pixels {
+    opacity: 0.18;
+  }
+
+  .magic-bento-card__reflection {
+    z-index: -1;
+    inset: 0;
+    background:
+      radial-gradient(
+        220px circle at var(--magic-x, 50%) var(--magic-y, 50%),
+        rgba(191, 219, 254, 0.34),
+        transparent 72%
+      ),
+      linear-gradient(
+        var(--magic-angle, 125deg),
+        transparent 37%,
+        rgba(191, 219, 254, 0.16) 46%,
+        rgba(255, 255, 255, 0.5) 50%,
+        rgba(191, 219, 254, 0.2) 54%,
+        transparent 64%
+      );
+    opacity: 0;
+    transition: opacity 220ms ease-out;
+  }
+
+  .magic-bento-card[data-magic-bento-active] > .magic-bento-card__reflection {
+    opacity: 0.72;
+  }
+
+  .magic-bento-card[data-magic-bento-image] img[data-magic-bento-image] {
+    filter: grayscale(0.38) saturate(0.84);
+    transition: filter 240ms ease-out;
+  }
+
+  .magic-bento-card[data-magic-bento-active][data-magic-bento-image] img[data-magic-bento-image] {
+    filter: grayscale(0) saturate(1.05);
+  }
+
+  .magic-bento-card[data-magic-bento-image] {
+    transform-style: preserve-3d;
+  }
+
+  .magic-bento-card[data-magic-bento-active][data-magic-bento-image] {
+    transform: perspective(900px) rotateX(var(--magic-tilt-y, 0deg)) rotateY(var(--magic-tilt-x, 0deg));
+  }
+
+  .magic-bento-card__border {
+    z-index: 2;
+    inset: 0;
+    box-shadow: inset 0 0 0 1px rgba(11, 35, 88, 0.48);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+
+  .magic-bento-card[data-magic-bento-active] > .magic-bento-card__border {
+    opacity: 1;
+  }
+
+  .magic-bento-card__glow {
+    z-index: 4;
+    inset: 0;
+    box-shadow:
+      inset 0 0 0 clamp(1px, 0.2vw, 1.5px) rgba(11, 35, 88, 0.48),
+      inset 0 0 clamp(12px, 3vw, 18px) -8px rgba(11, 35, 88, 0.34);
+    opacity: 0;
+    transition: opacity 180ms ease-out;
+  }
+
+  .magic-bento-card[data-magic-bento-active] > .magic-bento-card__glow {
+    opacity: 1;
+  }
+
+  @supports (mask-composite: exclude) {
+    .magic-bento-card__border {
+      padding: 1px;
+      background: radial-gradient(
+        circle clamp(56px, 42vw, 150px) at var(--magic-x, 50%) var(--magic-y, 50%),
+        rgba(11, 35, 88, 0.86),
+        transparent 80%
+      );
+      box-shadow: none;
+      mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      mask-composite: exclude;
+    }
+  }
+
+  @supports (-webkit-mask-composite: xor) {
+    .magic-bento-card__border {
+      padding: 1px;
+      background: radial-gradient(
+        circle clamp(56px, 42vw, 150px) at var(--magic-x, 50%) var(--magic-y, 50%),
+        rgba(11, 35, 88, 0.86),
+        transparent 80%
+      );
+      box-shadow: none;
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+    }
+  }
+
+  .magic-bento-card__ripple {
+    z-index: 5;
+    border: 1px solid rgba(11, 35, 88, 0.55);
+    transform: translate(-50%, -50%) scale(0);
+    animation: magic-bento-card-ripple 760ms ease-out forwards;
+  }
+
+  @keyframes magic-bento-card-ripple {
+    to {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(1);
+    }
+  }
+
+  :where(button, [role="button"], a[href][class*="rounded"][class*="bg-"]) {
+    isolation: isolate;
+  }
+
+  :where(button, [role="button"], a[href][class*="rounded"][class*="bg-"]):not(.absolute):not(.fixed):not(.sticky) {
+    position: relative;
+  }
+
+  :where(button, [role="button"], a[href][class*="rounded"][class*="bg-"])::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    background: linear-gradient(
+      112deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.5) 46%,
+      rgba(255, 255, 255, 0.12) 54%,
+      transparent 70%
+    );
+    opacity: 0;
+    pointer-events: none;
+    transform: translateX(-120%) skewX(-16deg);
+  }
+
+  :where(button, [role="button"], a[href][class*="rounded"][class*="bg-"]):not(:disabled):not([aria-disabled="true"]):hover::after,
+  :where(button, [role="button"], a[href][class*="rounded"][class*="bg-"]):not(:disabled):not([aria-disabled="true"]):focus-visible::after {
+    animation: specular-button-sweep 850ms ease-out both;
+  }
+
+  @keyframes specular-button-sweep {
+    0% {
+      opacity: 0;
+      transform: translateX(-120%) skewX(-16deg);
+    }
+
+    28% {
+      opacity: 0.55;
+    }
+
+    100% {
+      opacity: 0;
+      transform: translateX(120%) skewX(-16deg);
+    }
+  }
 }

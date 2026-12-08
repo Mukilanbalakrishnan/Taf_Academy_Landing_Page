@@ -7,6 +7,7 @@ import {
   Send,
   BookOpen,
   Award,
+  ArrowRight,
 } from 'lucide-react';
 import { Logo } from '@/components/common/Logo';
 import { OFFICIAL_CONTACT } from '@/data/contact';
@@ -15,32 +16,45 @@ export const Footer: React.FC = () => {
   return (
     <footer className="bg-[#F4F7FC] text-[#26344D] border-t border-[#E5EAF2]">
       {/* Top Banner: Institutional Trust Strip */}
-      <div className="bg-white border-b border-[#E5EAF2] py-8 px-4 sm:px-8 lg:px-12">
-        <div className="w-full flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-center gap-4 text-left">
-            <div className="w-12 h-12 rounded-2xl bg-[#F4F7FC] border border-[#E5EAF2] flex items-center justify-center shrink-0 text-[#102A78]">
-              <Award className="w-6 h-6 text-[#E31B23]" />
-            </div>
-            <div>
-              <h4 className="font-serif text-lg font-bold text-[#102A78] tracking-wide">
-                16,000+ Government Officers Shaped Since 2009
-              </h4>
-            </div>
-          </div>
+      <div className="border-b border-[#E5EAF2] bg-[#F4F7FC] px-4 py-5 sm:px-8 lg:px-12">
+        <div className="mx-auto w-full max-w-[1720px]">
+          <div className="relative flex flex-col justify-between gap-5 overflow-hidden rounded-2xl border border-[#DCE5F2] bg-gradient-to-r from-[#EFF6FF] via-white to-[#F8FAFC] p-4 shadow-[0_12px_34px_-26px_rgba(11,35,88,0.42)] sm:flex-row sm:items-center sm:px-5 sm:py-4">
+            <div aria-hidden="true" className="pointer-events-none absolute -right-10 -top-20 h-48 w-48 rounded-full bg-[#DBEAFE]/55 blur-3xl" />
 
-          <div className="flex items-center gap-3">
-            <Link
-              to="/centers"
-              className="px-4 py-2 rounded-xl bg-white hover:bg-[#F4F7FC] text-xs font-bold text-[#102A78] border border-[#E5EAF2] transition-colors"
-            >
-              Explore 92 Centers
-            </Link>
-            <Link
-              to="/courses"
-              className="px-4 py-2 rounded-xl bg-[#102A78] hover:bg-[#174A9C] text-xs font-bold text-white transition-colors shadow-xs"
-            >
-              View All Courses
-            </Link>
+            <div className="relative flex min-w-0 items-center gap-3.5 text-left sm:gap-4">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#E6B422]/50 bg-white text-[#C69219] shadow-sm sm:h-14 sm:w-14">
+                <Award className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
+              </div>
+              <div className="min-w-0">
+                <p className="mb-1 text-[9px] font-extrabold uppercase tracking-[0.18em] text-[#64748B] sm:text-[10px]">
+                  A legacy of public service · Since 2009
+                </p>
+                <h4 className="font-serif text-base font-bold leading-tight tracking-tight text-[#0B2358] sm:text-lg">
+                  16,000+ Government Officers Shaped
+                </h4>
+                <p className="mt-1 text-[11px] leading-relaxed text-[#64748B] sm:text-xs">
+                  Tamil Nadu's premier coaching ecosystem, trusted across all 38 districts.
+                </p>
+              </div>
+            </div>
+
+            <div className="relative flex shrink-0 flex-col gap-2 sm:flex-row sm:items-center sm:gap-2.5">
+              <Link
+                to="/centers"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl border border-[#D7E1EF] bg-white px-4 py-2 text-[11px] font-bold text-[#0B2358] shadow-sm transition-colors hover:border-[#AFC2DD] hover:bg-[#F8FAFC] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B2358] sm:text-xs"
+              >
+                <MapPin className="h-3.5 w-3.5 text-[#174A9C]" aria-hidden="true" />
+                Explore 92 Centers
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+              <Link
+                to="/courses"
+                className="inline-flex min-h-10 items-center justify-center gap-2 rounded-xl bg-[#0B2358] px-4 py-2 text-[11px] font-bold text-white shadow-sm transition-colors hover:bg-[#174A9C] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B2358] sm:text-xs"
+              >
+                View All Courses
+                <ArrowRight className="h-3.5 w-3.5 text-[#F2C85B]" aria-hidden="true" />
+              </Link>
+            </div>
           </div>
         </div>
       </div>

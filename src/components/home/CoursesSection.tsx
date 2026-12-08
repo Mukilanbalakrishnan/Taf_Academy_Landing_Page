@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ChevronLeft,
   ChevronRight,
@@ -18,11 +18,15 @@ interface CoursesSectionProps {
 export const CoursesSection: React.FC<CoursesSectionProps> = ({ onOpenEnquiry }) => {
   const [activeTab, setActiveTab] = useState<'ALL' | 'TNPSC' | 'TNSURB' | 'UPSC' | 'CENTRAL' | 'ONLINE'>('ALL');
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPaused, setIsPaused] = useState(false);
+  const [isHovered, setIsHovered] = useState(false);
+  const [isFocused, setIsFocused] = useState(false);
+  const [isTouching, setIsTouching] = useState(false);
   const [isMobile, setIsMobile] = useState<boolean>(() =>
     typeof window !== 'undefined' ? window.innerWidth < 768 : false
   );
   const touchStartX = useRef<number | null>(null);
+  const prefersReducedMotion = useReducedMotion();
+  const isPaused = isHovered || isFocused || isTouching;
 
   useEffect(() => {
     const onResize = () => setIsMobile(window.innerWidth < 768);
@@ -47,14 +51,14 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({ onOpenEnquiry })
 
   const total = filteredCourses.length;
 
-  // Auto-advance every 2 seconds (pauses on hover/touch)
+  // Auto-advance only when the gallery is visible and motion is allowed.
   useEffect(() => {
-    if (isPaused || total <= 1) return;
+    if (isPaused || prefersReducedMotion || total <= 1) return;
     const timer = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % total);
     }, 2000);
     return () => clearInterval(timer);
-  }, [isPaused, total]);
+  }, [isPaused, prefersReducedMotion, total]);
 
   const handlePrev = () => {
     setActiveIndex((prev) => (prev - 1 + total) % total);
@@ -65,12 +69,12 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({ onOpenEnquiry })
   };
 
   const handleTouchStart = (e: React.TouchEvent) => {
-    setIsPaused(true);
+    setIsTouching(true);
     touchStartX.current = e.touches[0].clientX;
   };
 
   const handleTouchEnd = (e: React.TouchEvent) => {
-    setIsPaused(false);
+    setIsTouching(false);
     if (touchStartX.current === null) return;
     const diff = touchStartX.current - e.changedTouches[0].clientX;
     if (diff > 50) handleNext();
@@ -91,8 +95,14 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({ onOpenEnquiry })
     <section
       className="bg-[#F8FAFD] py-16 sm:py-20 px-4 sm:px-8 lg:px-12 border-b border-[#E5EAF2] select-none overflow-hidden relative"
       id="courses"
-      onMouseEnter={() => setIsPaused(true)}
-      onMouseLeave={() => setIsPaused(false)}
+      onMouseEnter={() => setIsHovered(true)}
+      onMouseLeave={() => setIsHovered(false)}
+      onFocus={() => setIsFocused(true)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+          setIsFocused(false);
+        }
+      }}
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
@@ -214,7 +224,7 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({ onOpenEnquiry })
                     opacity: isVisible ? opacity : 0,
                   }}
                   transition={{
-                    duration: 0.45,
+                    duration: prefersReducedMotion ? 0 : 0.45,
                     ease: [0.25, 1, 0.5, 1],
                   }}
                   onClick={() => {
@@ -386,6 +396,7 @@ export const CoursesSection: React.FC<CoursesSectionProps> = ({ onOpenEnquiry })
                   : 'w-2.5 h-2.5 bg-[#E5EAF2] hover:bg-gray-400'
               }`}
               aria-label={`Jump to course slide ${idx + 1}`}
+              aria-current={activeIndex === idx ? 'true' : undefined}
             />
           ))}
           </div>

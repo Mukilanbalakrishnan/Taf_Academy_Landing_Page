@@ -1,5 +1,11 @@
 import React, { useRef } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  motion,
+  useMotionValue,
+  useSpring,
+  useReducedMotion,
+} from 'framer-motion';
 import { MobileSliderControls } from '@/components/common/MobileSliderControls';
 import {
   TrendingUp,
@@ -10,9 +16,169 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
+interface NoteItem {
+  id: string;
+  title: string;
+  subtitle: string;
+  icon: React.ComponentType<{ className?: string; strokeWidth?: number }>;
+  bg: string;
+  iconColor: string;
+  iconBg: string;
+  desktopPos: string;
+  isDark: boolean;
+  zIndex: string;
+  isCenter?: boolean;
+}
+
+/**
+ * Physics-driven hanging lanyard card pivoting from the top pushpin.
+ * Uses an underdamped spring for smooth pendulum oscillation on hover/click,
+ * layered cleanly inside an ambient sway wrapper so animations never conflict.
+ */
+const LanyardCard: React.FC<{
+  note: NoteItem;
+  idx: number;
+  prefersReducedMotion: boolean | null;
+}> = ({ note, idx, prefersReducedMotion }) => {
+  const Icon = note.icon;
+  const cardRef = useRef<HTMLDivElement | null>(null);
+  const mobileTilt = idx % 2 === 0 ? '-rotate-[1.5deg] lg:rotate-0' : 'rotate-[1.5deg] lg:rotate-0';
+  const swayAngle = idx % 2 === 0 ? 1.25 : -1.25;
+  const swayDuration = 5.6 + idx * 0.55;
+
+  // Underdamped pendulum spring: smooth, weighty lanyard oscillation
+  const targetRotate = useMotionValue(0);
+  const springRotate = useSpring(targetRotate, {
+    stiffness: 170,
+    damping: 7.5,
+    mass: 1.05,
+  });
+
+  const givePendulumKick = (clientX?: number) => {
+    if (prefersReducedMotion || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const centerX = rect.left + rect.width / 2;
+    // Push in the direction of entry (entering from left pushes card right, and vice versa)
+    const dir = clientX !== undefined ? (clientX < centerX ? 1 : -1) : idx % 2 === 0 ? 1 : -1;
+    targetRotate.set(dir * 7.5);
+    // Release back to 0 right after the impulse so the underdamped spring swings naturally
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        targetRotate.set(0);
+      }, 65);
+    });
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (prefersReducedMotion || !cardRef.current) return;
+    const rect = cardRef.current.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width - 0.5; // -0.5 to 0.5
+    targetRotate.set(relX * -4);
+  };
+
+  const handleMouseLeave = () => {
+    if (prefersReducedMotion) return;
+    targetRotate.set(0);
+  };
+
+  return (
+    <div
+      className={`lg:absolute ${note.desktopPos} ${note.zIndex} w-full lg:w-auto shrink-0 snap-center flex justify-center px-4 lg:p-0 hover:z-30`}
+    >
+      {/* Entrance Wrapper */}
+      <motion.div
+        initial={
+          prefersReducedMotion
+            ? false
+            : { opacity: 0, y: 26, rotate: idx % 2 === 0 ? -4 : 4, scale: 0.96 }
+        }
+        whileInView={{ opacity: 1, y: 0, rotate: 0, scale: 1 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{
+          duration: 0.65,
+          delay: prefersReducedMotion ? 0 : idx * 0.08,
+          ease: [0.22, 1, 0.36, 1],
+        }}
+        className="relative w-full max-w-[300px] sm:w-[290px] xl:w-[310px]"
+      >
+        {/* Anchored 3D Pushpin / Thumbtack (Stays fixed on the board as the lanyard pivot) */}
+        <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center pointer-events-none">
+          <div className="w-6 h-6 rounded-full bg-gradient-to-br from-sky-400 via-[#174A9C] to-[#0A1A44] shadow-md border-2 border-white ring-1 ring-black/20 flex items-center justify-center relative">
+            <div className="absolute top-0.5 left-1 w-1.5 h-1.5 rounded-full bg-white/95 blur-[0.4px]" />
+          </div>
+          <div className="w-3.5 h-1 bg-black/35 rounded-full blur-[1px] -mt-0.5" />
+        </div>
+
+        {/* Layer 1: Gentle Continuous Ambient Sway */}
+        <motion.div
+          style={{ transformOrigin: '50% -10px' }}
+          animate={
+            prefersReducedMotion
+              ? undefined
+              : { rotate: [-swayAngle, swayAngle, -swayAngle] }
+          }
+          transition={{
+            duration: swayDuration,
+            repeat: Infinity,
+            ease: 'easeInOut',
+            delay: idx * 0.4,
+          }}
+        >
+          {/* Layer 2: Interactive Underdamped Spring Lanyard Swing */}
+          <motion.div
+            ref={cardRef}
+            style={{
+              transformOrigin: '50% -10px',
+              rotate: prefersReducedMotion ? 0 : springRotate,
+            }}
+            onMouseEnter={(e) => givePendulumKick(e.clientX)}
+            onMouseMove={handleMouseMove}
+            onMouseLeave={handleMouseLeave}
+            onClick={(e) => givePendulumKick(e.clientX)}
+            whileHover={
+              prefersReducedMotion
+                ? undefined
+                : { scale: 1.03, transition: { duration: 0.25, ease: 'easeOut' } }
+            }
+            className={`relative w-full min-h-[195px] sm:min-h-[210px] rounded-2xl p-5 sm:p-6 shadow-xl hover:shadow-2xl border border-black/5 flex flex-col items-center justify-center text-center space-y-2.5 cursor-pointer select-none will-change-transform group ${mobileTilt} ${note.bg} ${
+              note.isCenter ? 'ring-2 ring-[#174A9C]/20 shadow-2xl scale-[1.02]' : ''
+            }`}
+          >
+            {/* Card Icon */}
+            <div
+              className={`p-2.5 rounded-xl ${note.iconBg} ${note.iconColor} group-hover:scale-110 transition-transform duration-300`}
+            >
+              <Icon className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={2.2} />
+            </div>
+
+            {/* Card Title */}
+            <h3
+              className={`font-sans text-sm sm:text-base font-bold leading-snug px-1 ${
+                note.isDark ? 'text-white' : 'text-[#102A78]'
+              }`}
+            >
+              {note.title}
+            </h3>
+
+            {/* Card Subtitle */}
+            <p
+              className={`text-xs leading-relaxed max-w-[250px] font-medium ${
+                note.isDark ? 'text-blue-100/90' : 'text-[#64748B]'
+              }`}
+            >
+              {note.subtitle}
+            </p>
+          </motion.div>
+        </motion.div>
+      </motion.div>
+    </div>
+  );
+};
+
 export const WhyTafSection: React.FC = () => {
   const notesSliderRef = useRef<HTMLDivElement | null>(null);
-  const notes = [
+  const prefersReducedMotion = useReducedMotion();
+  const notes: NoteItem[] = [
     {
       id: 'result-driven',
       title: 'Result-Driven Strategies',
@@ -122,7 +288,13 @@ export const WhyTafSection: React.FC = () => {
         </div>
 
         {/* ----------------- HEADER: "5 REASONS TO CHOOSE US" (With Big Paper Airplane Box 1) ----------------- */}
-        <div className="relative inline-flex items-center justify-center gap-3 sm:gap-5 mb-6 sm:mb-8">
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="relative inline-flex items-center justify-center gap-3 sm:gap-5 mb-6 sm:mb-8"
+        >
           
           {/* Big Number "5" with dynamic speed accents */}
           <div className="relative flex items-center justify-center">
@@ -149,15 +321,37 @@ export const WhyTafSection: React.FC = () => {
           </div>
 
           {/* PROMINENT PAPER AIRPLANE WITH LOOP TRAIL (Box 1 in Reference) */}
-          <div className="hidden md:block absolute -top-8 -right-32 lg:-right-40 pointer-events-none select-none">
+          <motion.div
+            animate={
+              prefersReducedMotion
+                ? undefined
+                : { y: [-3, 3, -3], rotate: [-1.5, 1.5, -1.5] }
+            }
+            transition={{
+              duration: 4.5,
+              repeat: Infinity,
+              ease: 'easeInOut',
+            }}
+            className="hidden md:block absolute -top-8 -right-32 lg:-right-40 pointer-events-none select-none"
+          >
             <svg width="150" height="100" viewBox="0 0 150 100" fill="none">
               {/* Looping Dotted Flight Trail */}
-              <path
+              <motion.path
                 d="M10 80 C 40 85, 65 70, 55 45 C 45 22, 28 32, 42 54 C 58 75, 95 70, 125 25"
                 stroke="#0284C7"
                 strokeWidth="2.2"
                 strokeDasharray="5 5"
                 opacity="0.85"
+                animate={
+                  prefersReducedMotion
+                    ? undefined
+                    : { strokeDashoffset: [0, -20] }
+                }
+                transition={{
+                  duration: 2.4,
+                  repeat: Infinity,
+                  ease: 'linear',
+                }}
               />
               {/* 3D Paper Airplane */}
               <g transform="translate(118, 12) rotate(18)">
@@ -183,8 +377,8 @@ export const WhyTafSection: React.FC = () => {
                 />
               </g>
             </svg>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
 
         {/* ----------------- 5 PINNED STICKY NOTES (Mobile Horizontal Slider + Desktop Pinned Corkboard) ----------------- */}
         <div className="space-y-3 mb-8">
@@ -202,70 +396,39 @@ export const WhyTafSection: React.FC = () => {
               ref={notesSliderRef}
               className="flex lg:block overflow-x-auto lg:overflow-visible snap-x snap-mandatory scrollbar-none w-full gap-0 pt-6 pb-5 lg:pt-0 lg:pb-0 scroll-smooth"
             >
-              {notes.map((note, idx) => {
-                const Icon = note.icon;
-                const mobileTilt = idx % 2 === 0 ? '-rotate-[1.5deg] lg:rotate-0' : 'rotate-[1.5deg] lg:rotate-0';
-                return (
-                  <div
-                    key={note.id}
-                    className={`lg:absolute ${note.desktopPos} ${note.zIndex} w-full lg:w-auto shrink-0 snap-center flex justify-center px-4 lg:p-0 transition-all duration-300 hover:scale-[1.03] hover:z-30`}
-                  >
-                    {/* Sticky Note Card Container */}
-                    <div
-                      className={`relative w-full max-w-[300px] sm:w-[290px] xl:w-[310px] min-h-[195px] sm:min-h-[210px] rounded-2xl p-5 sm:p-6 shadow-xl hover:shadow-2xl border border-black/5 flex flex-col items-center justify-center text-center space-y-2.5 cursor-default ${mobileTilt} ${note.bg} ${
-                        note.isCenter
-                          ? 'ring-2 ring-[#174A9C]/20 shadow-2xl scale-[1.02]'
-                          : ''
-                      }`}
-                    >
-                    {/* Realistic 3D Pushpin / Thumbtack with Glossy Specular Highlight & Cast Shadow */}
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-20 flex flex-col items-center pointer-events-none">
-                      <div className="w-6 h-6 rounded-full bg-gradient-to-br from-sky-400 via-[#174A9C] to-[#0A1A44] shadow-md border-2 border-white ring-1 ring-black/20 flex items-center justify-center relative">
-                        <div className="absolute top-0.5 left-1 w-1.5 h-1.5 rounded-full bg-white/95 blur-[0.4px]" />
-                      </div>
-                      <div className="w-3.5 h-1 bg-black/35 rounded-full blur-[1px] -mt-0.5" />
-                    </div>
-
-                    {/* Card Icon */}
-                    <div className={`p-2.5 rounded-xl ${note.iconBg} ${note.iconColor}`}>
-                      <Icon className="w-7 h-7 sm:w-8 sm:h-8" strokeWidth={2.2} />
-                    </div>
-
-                    {/* Card Title */}
-                    <h3
-                      className={`font-sans text-sm sm:text-base font-bold leading-snug px-1 ${
-                        note.isDark ? 'text-white' : 'text-[#102A78]'
-                      }`}
-                    >
-                      {note.title}
-                    </h3>
-
-                    {/* Card Subtitle / Context (Adds value without clutter) */}
-                    <p
-                      className={`text-xs leading-relaxed max-w-[250px] font-medium ${
-                        note.isDark ? 'text-blue-100/90' : 'text-[#64748B]'
-                      }`}
-                    >
-                      {note.subtitle}
-                    </p>
-                  </div>
-                  </div>
-                );
-              })}
+              {notes.map((note, idx) => (
+                <LanyardCard
+                  key={note.id}
+                  note={note}
+                  idx={idx}
+                  prefersReducedMotion={prefersReducedMotion}
+                />
+              ))}
             </div>
           </div>
         </div>
 
         {/* ----------------- BOTTOM CALL-TO-ACTION PILL ----------------- */}
-        <div className="flex justify-center pb-14 sm:pb-16">
-          <Link
-            to="/contact"
-            className="px-8 sm:px-12 py-3.5 sm:py-4 rounded-full bg-[#102A78] hover:bg-[#174A9C] text-white text-xs sm:text-sm font-bold tracking-wide shadow-lg hover:shadow-xl transition-all inline-flex items-center gap-2.5 group cursor-pointer"
+        <motion.div
+          initial={prefersReducedMotion ? false : { opacity: 0, y: 16 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.3 }}
+          transition={{ duration: 0.5, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
+          className="flex justify-center pb-14 sm:pb-16"
+        >
+          <motion.div
+            whileHover={prefersReducedMotion ? undefined : { y: -2, scale: 1.02 }}
+            whileTap={prefersReducedMotion ? undefined : { scale: 0.98 }}
           >
-            <span>Let's Create Strategies That Drive Real Growth.</span>
-            <ArrowRight className="w-4 h-4 text-[#FFDE59] group-hover:translate-x-1.5 transition-transform shrink-0" />
-          </Link>
-        </div>
+            <Link
+              to="/contact"
+              className="px-8 sm:px-12 py-3.5 sm:py-4 rounded-full bg-[#102A78] hover:bg-[#174A9C] text-white text-xs sm:text-sm font-bold tracking-wide shadow-lg hover:shadow-xl transition-all inline-flex items-center gap-2.5 group cursor-pointer"
+            >
+              <span>Let's Create Strategies That Drive Real Growth.</span>
+              <ArrowRight className="w-4 h-4 text-[#FFDE59] group-hover:translate-x-1.5 transition-transform shrink-0" />
+            </Link>
+          </motion.div>
+        </motion.div>
 
       </div>
     </section>
