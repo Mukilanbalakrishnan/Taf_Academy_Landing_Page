@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 
-const CARD_SELECTOR = '[data-magic-card], article, section, div, aside, li, a, button, [role="button"]';
+const CARD_SELECTOR = '[data-magic-card], article, li, a, button, [role="button"]';
 
 function isCardSurface(element: HTMLElement): boolean {
   const rect = element.getBoundingClientRect();
@@ -64,23 +64,11 @@ export function MagicBentoEffects() {
         }
       }
 
-      const pixels = document.createElement('span');
-      pixels.className = 'magic-bento-card__pixels';
-      pixels.setAttribute('aria-hidden', 'true');
-
       const reflection = document.createElement('span');
       reflection.className = 'magic-bento-card__reflection';
       reflection.setAttribute('aria-hidden', 'true');
 
-      const border = document.createElement('span');
-      border.className = 'magic-bento-card__border';
-      border.setAttribute('aria-hidden', 'true');
-
-      const glow = document.createElement('span');
-      glow.className = 'magic-bento-card__glow';
-      glow.setAttribute('aria-hidden', 'true');
-
-      card.append(pixels, reflection, border, glow);
+      card.append(reflection);
     };
 
     const setActiveCard = (card: HTMLElement | null, x?: number, y?: number) => {

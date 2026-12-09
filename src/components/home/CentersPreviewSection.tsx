@@ -204,7 +204,8 @@ export const CentersPreviewSection: React.FC = () => {
           <img
             src={getBranchBanner(branch)}
             alt={`${branch.district} regional landmark illustration`}
-            loading="lazy"
+            loading={isClone ? 'lazy' : 'eager'}
+            decoding="async"
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         </div>

@@ -58,7 +58,7 @@ export const BlogList: React.FC = () => {
 
       {/* Main Content Area */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 py-12 space-y-10">
-        
+
         {/* Search & Underlined Category Tabs */}
         <div className="space-y-4 text-left">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">

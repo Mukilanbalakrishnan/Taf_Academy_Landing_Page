@@ -29,18 +29,31 @@ const RouteTransition: React.FC<React.PropsWithChildren> = ({ children }) => {
   const reduceMotion = useReducedMotion();
 
   return (
-    <AnimatePresence mode="wait" initial={!reduceMotion}>
-      <motion.div
-        key={location.pathname}
-        className="flex-1 w-full"
-        initial={reduceMotion ? false : { opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
-        transition={{ duration: reduceMotion ? 0 : 0.24, ease: 'easeOut' }}
-      >
-        <Routes location={location}>{children}</Routes>
-      </motion.div>
-    </AnimatePresence>
+    <>
+      <AnimatePresence mode="wait" initial={!reduceMotion}>
+        <motion.div
+          key={location.pathname}
+          className="flex-1 w-full"
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+          transition={{ duration: reduceMotion ? 0 : 0.24, ease: 'easeOut' }}
+        >
+          <Routes location={location}>{children}</Routes>
+        </motion.div>
+      </AnimatePresence>
+
+      {!reduceMotion && (
+        <motion.div
+          key={location.pathname}
+          aria-hidden="true"
+          className="pointer-events-none fixed left-0 top-0 z-[60] h-[3px] w-1/3 bg-gradient-to-r from-transparent via-[#DC2626] to-[#0B2358]"
+          initial={{ x: '-100%' }}
+          animate={{ x: '400%' }}
+          transition={{ duration: 0.55, ease: 'easeInOut' }}
+        />
+      )}
+    </>
   );
 };
 

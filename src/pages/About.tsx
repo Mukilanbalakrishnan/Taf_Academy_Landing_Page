@@ -29,7 +29,7 @@ import { NETWORK_SUMMARY } from '@/data/branches';
 export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }) => {
   return (
     <div className="w-full bg-white select-none">
-      
+
       {/* ----------------- BREADCRUMB NAVIGATION ----------------- */}
       <div className="bg-[#FAF9F6] border-b border-[#E5EAF2] py-3.5 px-4 sm:px-6 lg:px-12">
         <div className="max-w-7xl mx-auto flex items-center justify-between">
@@ -44,13 +44,13 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
       {/* ----------------- SECTION 1: ABOUT US SHOWCASE (Exact Reference Match) ----------------- */}
       <section id="academy" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-12 bg-white overflow-hidden border-b border-[#E5EAF2]">
         <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-          
+
           {/* LEFT COLUMN: DYNAMIC 2-PHOTO COLLAGE + FLOATING STATS BADGES */}
           <div className="lg:col-span-6 w-full">
             <div className="relative w-full max-w-[360px] sm:max-w-[560px] h-[425px] sm:h-[530px] mx-auto">
-              
+
               {/* Main Photo 1: Upper-Left Rounded Card */}
-              <div className="absolute top-10 sm:top-12 left-0 w-[180px] sm:w-[260px] h-[235px] sm:h-[320px] rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden shadow-xl border border-black/5 z-10 group">
+              <div className="about-border-card absolute top-10 sm:top-12 left-0 w-[180px] sm:w-[260px] h-[235px] sm:h-[320px] rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden shadow-xl border border-black/5 z-10 group">
                 <img
                   src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=800&q=80"
                   alt="TAF IAS Academy Aspirants Mentoring Session"
@@ -68,7 +68,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
               </div>
 
               {/* Main Photo 2: Staggered Lower-Right Rounded Card */}
-              <div className="absolute bottom-2 sm:bottom-4 right-0 sm:right-4 w-[180px] sm:w-[250px] h-[230px] sm:h-[310px] rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden shadow-xl border border-black/5 z-10 group">
+              <div className="about-border-card absolute bottom-2 sm:bottom-4 right-0 sm:right-4 w-[180px] sm:w-[250px] h-[230px] sm:h-[310px] rounded-[1.75rem] sm:rounded-[2rem] overflow-hidden shadow-xl border border-black/5 z-10 group">
                 <img
                   src="https://images.unsplash.com/photo-1517486808906-6ca8b3f04846?auto=format&fit=crop&w=800&q=80"
                   alt="Students Collaborating at TAF IAS Academy"
@@ -86,7 +86,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
               </div>
 
               {/* Floating Stat Card (Top Right — Matching Reference) */}
-              <div className="absolute top-0 right-0 sm:right-6 z-20 bg-white rounded-2xl p-3.5 sm:p-5 shadow-2xl border border-slate-100 max-w-[180px] sm:max-w-[230px] animate-fade-in">
+              <div className="about-border-card absolute top-0 right-0 sm:right-6 z-20 bg-white rounded-2xl p-3.5 sm:p-5 shadow-2xl border border-slate-100 max-w-[180px] sm:max-w-[230px] animate-fade-in">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-serif text-xl sm:text-3xl font-black text-[#102A78] tracking-tight">
                     16,000+
@@ -95,7 +95,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
                     <TrendingUp className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </div>
                 </div>
-                
+
                 <p className="text-[10px] sm:text-[11px] text-[#64748B] font-medium leading-snug mt-1">
                   Selections in TNPSC & Police with 5-star ratings from aspirants.
                 </p>
@@ -129,7 +129,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
               </div>
 
               {/* Floating Reviews Card (Bottom Left — Matching Reference) */}
-              <div className="absolute bottom-2 sm:bottom-4 left-2 sm:left-10 z-20 bg-white rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl border border-slate-100">
+              <div className="about-border-card absolute bottom-2 sm:bottom-4 left-2 sm:left-10 z-20 bg-white rounded-2xl px-3.5 py-2.5 sm:px-4 sm:py-3 shadow-xl border border-slate-100">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-[#64748B]">
                   Best ratings
                 </span>
@@ -148,13 +148,6 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
 
           {/* RIGHT COLUMN: EDITORIAL CONTENT (A BIT / ABOUT US / PARAGRAPH / CTA) */}
           <div className="lg:col-span-6 space-y-6 text-left">
-            
-            {/* Spaced Eyebrow (Exact Reference: "A B I T") */}
-            <div className="inline-block">
-              <span className="text-xs sm:text-sm font-extrabold uppercase tracking-[0.35em] text-[#174A9C]">
-                A B I T
-              </span>
-            </div>
 
             {/* Massive Bold Heading (Exact Reference: "ABOUT US") */}
             <h1 className="font-sans text-4xl sm:text-5xl lg:text-6xl font-black text-[#102A78] tracking-tight uppercase leading-none">
@@ -209,7 +202,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
         {/* Section 2: Founder Tribute (Clean Layout Without Enclosing Card) */}
         <section id="founder" className="relative py-4 sm:py-6">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
-            
+
             {/* LEFT COLUMN: INTRO, NAME, TITLE & ACTION BUTTON */}
             <div className="lg:col-span-4 flex flex-col justify-between h-full space-y-6 text-left">
               <div className="space-y-3.5">
@@ -220,7 +213,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
                 <p className="text-xs sm:text-sm font-bold text-[#64748B] uppercase tracking-wider">
                   Founder & Academic Director
                 </p>
-                
+
                 {/* Red Pill Action Button with Arrow (Matching Reference "Hire Me ->") */}
                 <div className="pt-2">
                   <button
@@ -244,7 +237,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
 
             {/* CENTER COLUMN: LARGE PROMINENT FOUNDER PORTRAIT */}
             <div className="lg:col-span-4 flex justify-center items-center">
-              <div className="relative w-[280px] sm:w-[320px] lg:w-[340px] h-[380px] sm:h-[430px] lg:h-[460px] rounded-[2.5rem] overflow-hidden shadow-xl border border-slate-200/80 bg-slate-100">
+              <div className="about-border-card relative w-[280px] sm:w-[320px] lg:w-[340px] h-[380px] sm:h-[430px] lg:h-[460px] rounded-[2.5rem] overflow-hidden shadow-xl border border-slate-200/80 bg-slate-100">
                 <img
                   src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80"
                   alt="Founder Mr. J. Aagasa Moorthy"
@@ -267,7 +260,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
                 <span className="text-[11px] font-extrabold uppercase tracking-widest text-[#E31B23]">
                   Founder's Message
                 </span>
-                
+
                 <h4 className="font-serif text-lg sm:text-xl font-bold text-[#102A78] leading-snug">
                   "Our Purpose is to Place Honest, Capable Officers in Every Seat of Governance."
                 </h4>
@@ -321,7 +314,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
 
           {/* Clean Showcase Container Without Background Card */}
           <div className="relative py-4 sm:py-8 overflow-hidden">
-            
+
             {/* Top-Right Subtle Watermark (MISSION) */}
             <div className="absolute top-0 right-4 sm:right-12 text-[#102A78]/[0.035] font-black tracking-widest text-6xl sm:text-8xl lg:text-9xl uppercase pointer-events-none select-none font-sans">
               MISSION
@@ -333,11 +326,11 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
             </div>
 
             <div className="relative z-10 space-y-12 sm:space-y-16">
-              
+
               {/* TOP ROW: MISSION CARD (Shifted to Right with Left-Overlapping Rocket Image) */}
               <div className="flex flex-col sm:flex-row items-center justify-end w-full max-w-4xl ml-auto group">
                 {/* Protruding Launch Image on the Left */}
-                <div className="w-[150px] h-[150px] sm:w-[190px] sm:h-[190px] lg:w-[220px] lg:h-[210px] rounded-[2rem] overflow-hidden shadow-2xl shrink-0 -mb-6 sm:-mb-0 sm:-mr-10 lg:-mr-14 relative z-20 border-4 border-white bg-white">
+                <div className="about-border-card w-[150px] h-[150px] sm:w-[190px] sm:h-[190px] lg:w-[220px] lg:h-[210px] rounded-[2rem] overflow-hidden shadow-2xl shrink-0 -mb-6 sm:-mb-0 sm:-mr-10 lg:-mr-14 relative z-20 border-4 border-white bg-white">
                   <img
                     src="https://images.unsplash.com/photo-1516849841032-87cbac4d88f7?auto=format&fit=crop&w=800&q=80"
                     alt="Space Shuttle Rocket Launch"
@@ -347,7 +340,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
                 </div>
 
                 {/* White Card Body */}
-                <div className="bg-white rounded-3xl sm:rounded-[2.2rem] px-6 pb-6 pt-10 sm:p-8 sm:pl-16 lg:pl-22 shadow-xl hover:shadow-2xl flex-1 text-center sm:text-right border border-[#E5EAF2] relative z-10 w-full transition-all duration-300">
+                <div className="about-border-card bg-white rounded-3xl sm:rounded-[2.2rem] px-6 pb-6 pt-10 sm:p-8 sm:pl-16 lg:pl-22 shadow-xl hover:shadow-2xl flex-1 text-center sm:text-right border border-[#E5EAF2] relative z-10 w-full transition-all duration-300">
                   <h3 className="font-sans text-2xl sm:text-3xl lg:text-4xl font-black text-[#102A78] tracking-tight">
                     Mission
                   </h3>
@@ -360,7 +353,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
               {/* BOTTOM ROW: VISION CARD (Shifted to Left with Right-Overlapping Focus Lens Image) */}
               <div className="flex flex-col-reverse sm:flex-row items-center justify-start w-full max-w-4xl mr-auto group">
                 {/* White Card Body */}
-                <div className="bg-white rounded-3xl sm:rounded-[2.2rem] px-6 pb-6 pt-10 sm:p-8 sm:pr-16 lg:pr-22 shadow-xl hover:shadow-2xl flex-1 text-center sm:text-left border border-[#E5EAF2] relative z-10 w-full transition-all duration-300">
+                <div className="about-border-card bg-white rounded-3xl sm:rounded-[2.2rem] px-6 pb-6 pt-10 sm:p-8 sm:pr-16 lg:pr-22 shadow-xl hover:shadow-2xl flex-1 text-center sm:text-left border border-[#E5EAF2] relative z-10 w-full transition-all duration-300">
                   <h3 className="font-sans text-2xl sm:text-3xl lg:text-4xl font-black text-[#102A78] tracking-tight">
                     Vision
                   </h3>
@@ -370,7 +363,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
                 </div>
 
                 {/* Protruding Focus Lens Image on the Right */}
-                <div className="w-[150px] h-[150px] sm:w-[190px] sm:h-[190px] lg:w-[220px] lg:h-[210px] rounded-[2rem] overflow-hidden shadow-2xl shrink-0 -mb-6 sm:-mb-0 sm:-ml-10 lg:-ml-14 relative z-20 border-4 border-white bg-white">
+                <div className="about-border-card w-[150px] h-[150px] sm:w-[190px] sm:h-[190px] lg:w-[220px] lg:h-[210px] rounded-[2rem] overflow-hidden shadow-2xl shrink-0 -mb-6 sm:-mb-0 sm:-ml-10 lg:-ml-14 relative z-20 border-4 border-white bg-white">
                   <img
                     src="https://images.unsplash.com/photo-1526778548025-fa2f459cd5c1?auto=format&fit=crop&w=800&q=80"
                     alt="Vision Focus Lens"
@@ -465,13 +458,13 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
                           {/* Left Wing */}
                           <div className="flex justify-end">
                             {isOdd ? (
-                              <div className="w-[82px] sm:w-[136px] md:w-44 lg:w-52 h-[76px] sm:h-[92px] md:h-[100px] bg-white rounded-l-xl sm:rounded-l-2xl border border-r-0 border-slate-100 shadow-[0_10px_24px_-6px_rgba(16,42,120,0.14)] md:shadow-[0_14px_32px_-8px_rgba(16,42,120,0.14)] flex items-center justify-center px-2 sm:px-4 md:px-5 transition-transform duration-300 group-hover:-translate-x-1">
+                              <div className="about-border-card w-[82px] sm:w-[136px] md:w-44 lg:w-52 h-[76px] sm:h-[92px] md:h-[100px] bg-white rounded-l-xl sm:rounded-l-2xl border border-r-0 border-slate-100 shadow-[0_10px_24px_-6px_rgba(16,42,120,0.14)] md:shadow-[0_14px_32px_-8px_rgba(16,42,120,0.14)] flex items-center justify-center px-2 sm:px-4 md:px-5 transition-transform duration-300 group-hover:-translate-x-1">
                                 <span className={`font-sans text-[15px] sm:text-xl md:text-2xl lg:text-[30px] font-extrabold tracking-tight whitespace-nowrap ${item.yearColor}`}>
                                   {item.year}
                                 </span>
                               </div>
                             ) : (
-                              <div className="w-full max-w-[460px] min-h-[76px] sm:min-h-[92px] md:min-h-[100px] bg-white rounded-l-xl sm:rounded-l-2xl border border-r-0 border-slate-100 shadow-[0_10px_24px_-6px_rgba(16,42,120,0.14)] md:shadow-[0_14px_32px_-8px_rgba(16,42,120,0.14)] flex items-center justify-between gap-1.5 sm:gap-3.5 md:gap-5 pl-2 pr-2.5 sm:pl-5 sm:pr-5 md:pl-7 md:pr-6 py-2 sm:py-3.5 md:py-4 transition-transform duration-300 group-hover:-translate-x-1">
+                              <div className="about-border-card w-full max-w-[460px] min-h-[76px] sm:min-h-[92px] md:min-h-[100px] bg-white rounded-l-xl sm:rounded-l-2xl border border-r-0 border-slate-100 shadow-[0_10px_24px_-6px_rgba(16,42,120,0.14)] md:shadow-[0_14px_32px_-8px_rgba(16,42,120,0.14)] flex items-center justify-between gap-1.5 sm:gap-3.5 md:gap-5 pl-2 pr-2.5 sm:pl-5 sm:pr-5 md:pl-7 md:pr-6 py-2 sm:py-3.5 md:py-4 transition-transform duration-300 group-hover:-translate-x-1">
                                 <div className="w-5 h-5 sm:w-8 sm:h-8 md:w-11 md:h-11 flex items-center justify-center shrink-0 text-[#5B6472]">
                                   <StepIcon className="w-4 h-4 sm:w-6 sm:h-6 md:w-8 md:h-8 stroke-[1.75]" />
                                 </div>
@@ -505,7 +498,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
                           {/* Right Wing */}
                           <div className="flex justify-start">
                             {isOdd ? (
-                              <div className="w-full max-w-[460px] min-h-[76px] sm:min-h-[92px] md:min-h-[100px] bg-white rounded-r-xl sm:rounded-r-2xl border border-l-0 border-slate-100 shadow-[0_10px_24px_-6px_rgba(16,42,120,0.14)] md:shadow-[0_14px_32px_-8px_rgba(16,42,120,0.14)] flex items-center justify-between gap-1.5 sm:gap-3.5 md:gap-5 pl-2.5 pr-2 sm:pl-5 sm:pr-5 md:pl-6 md:pr-7 py-2 sm:py-3.5 md:py-4 transition-transform duration-300 group-hover:translate-x-1">
+                              <div className="about-border-card w-full max-w-[460px] min-h-[76px] sm:min-h-[92px] md:min-h-[100px] bg-white rounded-r-xl sm:rounded-r-2xl border border-l-0 border-slate-100 shadow-[0_10px_24px_-6px_rgba(16,42,120,0.14)] md:shadow-[0_14px_32px_-8px_rgba(16,42,120,0.14)] flex items-center justify-between gap-1.5 sm:gap-3.5 md:gap-5 pl-2.5 pr-2 sm:pl-5 sm:pr-5 md:pl-6 md:pr-7 py-2 sm:py-3.5 md:py-4 transition-transform duration-300 group-hover:translate-x-1">
                                 <div className="text-left space-y-0.5 sm:space-y-1 min-w-0">
                                   <h3 className="font-sans text-[9.5px] sm:text-xs md:text-[13px] lg:text-sm font-extrabold uppercase tracking-tight sm:tracking-wide text-[#334155] leading-tight">
                                     {item.title}
@@ -519,7 +512,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
                                 </div>
                               </div>
                             ) : (
-                              <div className="w-[82px] sm:w-[136px] md:w-44 lg:w-52 h-[76px] sm:h-[92px] md:h-[100px] bg-white rounded-r-xl sm:rounded-r-2xl border border-l-0 border-slate-100 shadow-[0_10px_24px_-6px_rgba(16,42,120,0.14)] md:shadow-[0_14px_32px_-8px_rgba(16,42,120,0.14)] flex items-center justify-center px-2 sm:px-4 md:px-5 transition-transform duration-300 group-hover:translate-x-1">
+                              <div className="about-border-card w-[82px] sm:w-[136px] md:w-44 lg:w-52 h-[76px] sm:h-[92px] md:h-[100px] bg-white rounded-r-xl sm:rounded-r-2xl border border-l-0 border-slate-100 shadow-[0_10px_24px_-6px_rgba(16,42,120,0.14)] md:shadow-[0_14px_32px_-8px_rgba(16,42,120,0.14)] flex items-center justify-center px-2 sm:px-4 md:px-5 transition-transform duration-300 group-hover:translate-x-1">
                                 <span className={`font-sans text-[15px] sm:text-xl md:text-2xl lg:text-[30px] font-extrabold tracking-tight whitespace-nowrap ${item.yearColor}`}>
                                   {item.year}
                                 </span>
@@ -544,7 +537,7 @@ export const About: React.FC<{ onOpenEnquiry: () => void }> = ({ onOpenEnquiry }
         </section>
 
         {/* Section 5: Institutional Callout */}
-        <section className="bg-[#F4F7FC] text-[#26344D] rounded-3xl p-8 sm:p-12 border border-[#E5EAF2] text-center space-y-6 shadow-xs">
+        <section className="about-border-card bg-[#F4F7FC] text-[#26344D] rounded-3xl p-8 sm:p-12 border border-[#E5EAF2] text-center space-y-6 shadow-xs">
           <h3 className="font-serif text-2xl sm:text-4xl font-bold text-[#102A78]">
             Experience the TAF IAS Academy Advantage
           </h3>
