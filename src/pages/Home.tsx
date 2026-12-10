@@ -9,7 +9,7 @@ import { EventsPreviewSection } from '@/components/home/EventsPreviewSection';
 import { TestimonialsSection } from '@/components/home/TestimonialsSection';
 import { AdmissionEnquirySection } from '@/components/home/AdmissionEnquirySection';
 import { FinalCtaSection } from '@/components/home/FinalCtaSection';
-
+import { DailyUtilityHub } from '@/components/home/DailyUtilityHub';
 interface HomeProps {
   onOpenEnquiry: (courseName?: string) => void;
 }
@@ -20,17 +20,14 @@ export const Home: React.FC<HomeProps> = ({ onOpenEnquiry }) => {
       {/* SECTION 03 — HERO SECTION */}
       <HeroSection onOpenEnquiry={() => onOpenEnquiry()} />
 
-      {/* SECTION 04 — INSTITUTIONAL ACHIEVEMENTS */}
-      <StatsSection />
-
       {/* SECTION 05 — EXPLORE OUR COURSES */}
       <CoursesSection onOpenEnquiry={onOpenEnquiry} />
 
+      {/* SECTION 04 — INSTITUTIONAL ACHIEVEMENTS */}
+      <StatsSection />
+
       {/* SECTION 06 — WHY TAF IAS ACADEMY */}
       <WhyTafSection />
-
-      {/* SECTION 07 — STUDENT ACHIEVEMENTS */}
-      <RankShowcaseSection />
 
       {/* SECTION 08 — OUR CENTERS */}
       <CentersPreviewSection />
@@ -41,11 +38,17 @@ export const Home: React.FC<HomeProps> = ({ onOpenEnquiry }) => {
       {/* SECTION 10 — STUDENT TESTIMONIALS */}
       <TestimonialsSection />
 
-      {/* SECTION 14 — ADMISSION ENQUIRY */}
-      <AdmissionEnquirySection />
+      {/* SECTION 07 — STUDENT ACHIEVEMENTS */}
+      <RankShowcaseSection />
+
+      {/* new section added*/}
+      <DailyUtilityHub/>
 
       {/* SECTION 15 — FINAL CTA */}
       <FinalCtaSection onOpenEnquiry={() => onOpenEnquiry()} />
+
+      {/* SECTION 14 — ADMISSION ENQUIRY */}
+      <AdmissionEnquirySection />
     </main>
   );
 };

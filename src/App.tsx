@@ -7,6 +7,7 @@ import { Footer } from '@/components/layout/Footer';
 import { ScrollToTop } from '@/components/common/ScrollToTop';
 import { AdmissionModal } from '@/components/common/AdmissionModal';
 import { MagicBentoEffects } from '@/components/common/MagicBentoEffects';
+import 'leaflet/dist/leaflet.css';
 
 // Pages
 import { Home } from '@/pages/Home';
